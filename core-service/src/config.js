@@ -45,7 +45,7 @@ module.exports = {
     baseUrl: process.env.WIKI_API_URL || 'https://id.wikipedia.org/api/rest_v1/page/summary',
     // Kebijakan Wikimedia: User-Agent harus jelas mengidentifikasi aplikasi + cara menghubungi.
     userAgent:
-      process.env.WIKI_USER_AGENT || 'TheHistoryOfIndonesia/1.0 (https://thehistoryofid.stei.site; aplikasi edukasi sejarah)',
+      process.env.WIKI_USER_AGENT || 'TheHistoryOfIndonesia/1.0 (https://kiwi.stei.site; aplikasi edukasi sejarah)',
     timeoutMs: Number(process.env.WIKI_TIMEOUT_MS) || 4000,
     cacheDays: Number(process.env.WIKI_CACHE_DAYS) || 7,
   },

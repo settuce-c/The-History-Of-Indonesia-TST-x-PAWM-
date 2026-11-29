@@ -1,7 +1,7 @@
 // Klien REST untuk Learning Path Service (backend kelompok sendiri).
 // Alamat diatur lewat EXPO_PUBLIC_API_URL di mobile-app/.env
 
-export const API_URL = (process.env.EXPO_PUBLIC_API_URL || 'https://thehistoryofid.stei.site/api').replace(/\/+$/, '');
+export const API_URL = (process.env.EXPO_PUBLIC_API_URL || 'https://kiwi.stei.site/api').replace(/\/+$/, '');
 
 export class ApiError extends Error {
   constructor(status, code, message, details) {

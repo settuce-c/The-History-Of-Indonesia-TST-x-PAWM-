@@ -5,10 +5,10 @@ Tugas Besar II3160 Teknologi Sistem Terintegrasi × II3140 Pengembangan Aplikasi
 
 | | |
 |---|---|
-| **URL API** | `https://thehistoryofid.stei.site/api` |
-| **Dokumentasi interaktif (Swagger UI)** | `https://thehistoryofid.stei.site/api/docs` |
-| **Spesifikasi OpenAPI** | `https://thehistoryofid.stei.site/api/openapi.yaml` |
-| **Health check** | `https://thehistoryofid.stei.site/api/health` |
+| **URL API** | `https://kiwi.stei.site/api` |
+| **Dokumentasi interaktif (Swagger UI)** | `https://kiwi.stei.site/api/docs` |
+| **Spesifikasi OpenAPI** | `https://kiwi.stei.site/api/openapi.yaml` |
+| **Health check** | `https://kiwi.stei.site/api/health` |
 
 ---
 
@@ -45,7 +45,7 @@ Service menegakkan aturan belajar di server:
 
 ```mermaid
 flowchart LR
-  A["Aplikasi React Native<br/>(Expo)"] -- "HTTPS + JWT" --> CF["Cloudflare Edge<br/>thehistoryofid.stei.site"]
+  A["Aplikasi React Native<br/>(Expo)"] -- "HTTPS + JWT" --> CF["Cloudflare Edge<br/>kiwi.stei.site"]
   K["Layanan kelompok lain"] -- "HTTPS + X-API-Key" --> CF
   CF -- "Cloudflare Tunnel<br/>(koneksi keluar dari STB)" --> T
   subgraph STB["STB Armbian arm64 — Docker Compose"]
@@ -65,7 +65,7 @@ Semua container memakai `restart: unless-stopped` dan image yang mendukung arm64
 
 ## 3. Daftar endpoint
 
-Base URL: `https://thehistoryofid.stei.site/api`
+Base URL: `https://kiwi.stei.site/api`
 
 ### Publik & autentikasi
 
@@ -190,7 +190,7 @@ Kelompok mitra yang sudah terdaftar: `classroom-service` dan `tourism-language`.
 ## 5. Contoh request
 
 ```bash
-API=https://thehistoryofid.stei.site/api
+API=https://kiwi.stei.site/api
 
 # Login
 curl -s -X POST $API/auth/login -H "Content-Type: application/json" \
@@ -311,7 +311,7 @@ chmod 600 .env
 2. Beri nama, misalnya `thehistoryofid`.
 3. Pada langkah instalasi, salin **token** (string panjang setelah `--token`) ke `TUNNEL_TOKEN` di `.env`. Perintah instalasinya tidak perlu dijalankan, karena cloudflared sudah berjalan sebagai container.
 4. Tab **Public Hostname** → **Add a public hostname**:
-   - Subdomain: `thehistoryofid`, Domain: `stei.site`
+   - Subdomain: `kiwi`, Domain: `stei.site`
    - Service: Type `HTTP`, URL `gateway:80`
 5. Simpan.
 
@@ -323,7 +323,7 @@ chmod 600 .env
 docker compose up -d --build   # build pertama di STB bisa beberapa menit
 docker compose ps              # ketiga container harus "running", core-service "healthy"
 curl http://127.0.0.1:8080/api/health
-curl https://thehistoryofid.stei.site/api/health
+curl https://kiwi.stei.site/api/health
 ```
 
 ### 9.6 Operasional

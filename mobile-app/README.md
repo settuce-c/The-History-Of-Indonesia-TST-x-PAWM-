@@ -58,7 +58,7 @@ flowchart TD
 1. Jalankan backend: `cd core-service && npm run dev`.
 2. Salin `.env.example` ke `.env`, isi `EXPO_PUBLIC_API_URL`:
    - uji dengan laptop: `http://<IP-laptop>:3000/api` (HP & laptop satu jaringan/hotspot)
-   - produksi: `https://thehistoryofid.stei.site/api`
+   - produksi: `https://kiwi.stei.site/api`
 3. ```bash
    cd mobile-app
    npm install --legacy-peer-deps

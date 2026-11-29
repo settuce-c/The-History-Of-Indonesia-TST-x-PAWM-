@@ -27,7 +27,7 @@ info:
 servers:
   - url: /api
     description: Server ini (relatif)
-  - url: https://thehistoryofid.stei.site/api
+  - url: https://kiwi.stei.site/api
     description: Produksi (STB via Cloudflare Tunnel)
 tags:
   - name: System
