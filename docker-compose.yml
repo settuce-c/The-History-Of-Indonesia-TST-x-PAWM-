@@ -30,9 +30,12 @@ services:
     depends_on:
       core-service:
         condition: service_healthy
-    # Hanya terikat ke localhost STB (untuk debug via SSH), TIDAK terbuka ke internet.
-    # Akses publik hanya lewat Cloudflare Tunnel.
+    # Hanya terikat ke localhost STB, TIDAK terbuka ke jaringan/internet.
+    # - 127.0.0.1:80   -> tujuan rute Cloudflare Tunnel (origin http://localhost:80)
+    # - 127.0.0.1:8081 -> untuk debug via SSH (curl http://127.0.0.1:8081/api/health)
+    # Akses publik hanya lewat Cloudflare Tunnel. Port 80 STB harus kosong (Apache dimatikan).
     ports:
+      - "127.0.0.1:80:80"
       - "127.0.0.1:8081:80"
     mem_limit: 64m
     cpus: 0.25
@@ -42,6 +45,8 @@ services:
   tunnel:
     image: cloudflare/cloudflared:2024.12.2 # multi-arch (termasuk arm64)
     command: tunnel --no-autoupdate run
+    # Pakai jaringan STB langsung, supaya "localhost" di rute Cloudflare = STB (bukan container ini).
+    network_mode: host
     environment:
       TUNNEL_TOKEN: ${TUNNEL_TOKEN}
     depends_on:
