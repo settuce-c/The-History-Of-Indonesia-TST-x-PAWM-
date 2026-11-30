@@ -3,6 +3,24 @@ const request = require('supertest');
 const { openDatabase } = require('../src/db');
 const { createApp } = require('../src/app');
 const { seedContent, seedAccounts } = require('../src/db/seed');
+const curriculum = require('../src/db/seed-data');
+
+/**
+ * Kurikulum ringkas & stabil untuk test aturan bisnis: 3 era pertama dengan 9 bab awal (3 per era).
+ * Dengan begitu test tidak perlu diubah setiap kali materi di seed-data ditambah.
+ * Kurikulum lengkap diuji tersendiri di content-sync.test.js (opts.content = curriculum).
+ */
+const FIXTURE_CHAPTERS = [
+  'kutai-dan-tarumanegara', 'sriwijaya', 'majapahit',
+  'samudra-pasai', 'demak', 'mataram-islam',
+  'voc', 'tanam-paksa', 'politik-etis-dan-kebangkitan-nasional',
+];
+const FIXTURE = {
+  items: curriculum.items,
+  eras: curriculum.eras
+    .slice(0, 3)
+    .map((era) => ({ ...era, chapters: era.chapters.filter((c) => FIXTURE_CHAPTERS.includes(c.slug)) })),
+};
 
 const ACCOUNTS = {
   admin: { email: 'admin@test.id', password: 'admin-pass-123', name: 'Admin Test', role: 'admin' },
@@ -19,10 +37,11 @@ const offlineFetch = async () => {
 /**
  * App baru dengan database in-memory yang sudah berisi seed. Setiap test file terisolasi.
  * opts.fetch = fetch palsu untuk Gemini/Wikipedia; opts.gemini = override konfigurasi (mis. apiKey).
+ * opts.content = konten kurikulum (bawaan FIXTURE).
  */
 function createTestContext(opts = {}) {
   const db = openDatabase(':memory:');
-  seedContent(db);
+  seedContent(db, { content: opts.content || FIXTURE });
   seedAccounts(
     db,
     {
@@ -88,4 +107,4 @@ function createTestContext(opts = {}) {
   return { db, app, api, login, newStudent, answerKey, answers, chapterIdsOfEra, completeChapter, ACCOUNTS, API_KEYS };
 }
 
-module.exports = { createTestContext };
+module.exports = { createTestContext, FIXTURE };

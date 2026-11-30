@@ -17,7 +17,7 @@ Tugas Besar II3160 Teknologi Sistem Terintegrasi × II3140 Pengembangan Aplikasi
 **Learning Path Service** mengelola jalur belajar sejarah Indonesia: era → bab → materi (video + ringkasan) → kuis.
 Service menegakkan aturan belajar di server:
 
-1. Era ke-n terbuka jika semua bab di era ke-(n−1) sudah **selesai atau dilewati (`skipped`)**. Era pertama selalu terbuka. Era juga terbuka jika pengguna lulus **tes lompat** era itu.
+1. Era ke-n terbuka jika semua bab di era ke-(n−1) sudah **selesai atau dilewati (`skipped`)**. Era pertama selalu terbuka. Era juga terbuka jika pengguna lulus **tes lompat** era itu, atau sudah pernah mengerjakan bab di era itu (sehingga era tidak terkunci lagi ketika bab baru ditambahkan ke era sebelumnya).
 2. Kuis lulus jika skor **≥ 70** (dari 100). Percobaan tidak dibatasi; yang disimpan nilai tertinggi.
 3. Kunci jawaban **tidak pernah** dikirim ke aplikasi sebelum submit; penilaian dilakukan di server.
 4. Bab selesai jika video sudah ditandai ditonton **dan** kuis lulus.
@@ -159,7 +159,7 @@ Variabel `.env`: `GEMINI_API_KEY` (wajib untuk fitur ini), `GEMINI_MODEL` (defau
 
 **Materi dari Wikipedia.** Modul `src/integrations/wikipedia.js` memanggil `https://id.wikipedia.org/api/rest_v1/page/summary/<judul>` dengan header `User-Agent` yang jelas (`WIKI_USER_AGENT`). Bab dan tokoh/peristiwa punya kolom `wiki_title`; `GET /api/chapters/:id` dan `GET /api/items/:id` menambahkan `wikiSummary` (`extract`, `url`, atribusi CC BY-SA 4.0). Hasil di-**cache di database** (tabel `wiki_cache`) selama 7 hari (`WIKI_CACHE_DAYS`); artikel yang tidak ditemukan di-cache 1 hari. Jika Wikipedia gagal, materi tetap dikembalikan dengan `wikiSummary: null` (atau cache lama bila ada), tidak error.
 
-**Database lama (STB).** Kolom baru ditambahkan otomatis saat service start (migrasi ringan di `src/db/index.js`) dan `wiki_title` diisi untuk data yang sudah ada, sehingga **tidak perlu** `seed:reset` (yang akan menghapus progres).
+**Database lama (STB).** Kolom baru ditambahkan otomatis saat service start (migrasi ringan di `src/db/index.js`) dan `wiki_title` diisi untuk data yang sudah ada, sehingga **tidak perlu** `seed:reset` (yang akan menghapus progres). Era dan bab baru dari `seed-data.js` juga ditambahkan otomatis saat start (`syncContent` di `src/db/seed.js`), dan video placeholder `TODO-...` diganti video asli. Akun, progres, lencana, serta suntingan admin tidak diubah.
 
 ## 4. Autentikasi
 
@@ -247,9 +247,11 @@ Diterapkan di Nginx (`gateway/nginx.conf`) per IP pengguna asli (header `CF-Conn
 
 | Lokasi | Batas | Burst |
 |---|---|---|
-| `/api/auth/*` (login, register) | 5 request / menit | 5 |
-| `/api/*` lainnya | 10 request / detik | 20 |
-| Koneksi bersamaan | 20 per IP | – |
+| `/api/auth/*` (login, register) | 20 request / menit | 20 |
+| `/api/*` lainnya | 30 request / detik | 60 |
+| Koneksi bersamaan | 60 per IP | – |
+
+Batasnya sengaja cukup longgar: pengguna yang memakai Wi-Fi yang sama (mis. satu kelas) terlihat sebagai satu IP. Uji beban 10 pengguna bersamaan: median 13 ms, tanpa error, RAM < 110 MB.
 
 Melebihi batas → `429 {"error":{"code":"RATE_LIMITED",...}}` dengan header `Retry-After`.
 
@@ -261,9 +263,9 @@ Butuh Node.js ≥ 22.
 cp .env.example .env          # isi nilai; untuk lokal set NODE_ENV=development dan kosongkan DB_PATH
 cd core-service
 npm install
-npm run seed                  # isi database (otomatis juga saat start jika kosong)
+npm run seed                  # isi database kosong, atau tambahkan materi baru ke database lama (otomatis juga saat start)
 npm run dev                   # http://localhost:3000/api/health  dan  /api/docs
-npm test                      # 57 test Jest + supertest (tidak butuh internet; Gemini & Wikipedia dipalsukan)
+npm test                      # 62 test Jest + supertest (tidak butuh internet; Gemini & Wikipedia dipalsukan)
 ```
 
 Perintah lain: `npm run seed:reset` (isi ulang konten & hapus progres), `node src/db/backup.js` (backup database).
@@ -354,9 +356,22 @@ docker compose cp ./backup/backup-XXXX.db core-service:/data/app.db
 docker compose start core-service
 ```
 
-### 9.7 Ganti video placeholder
+### 9.7 Materi dan video
 
-Seed memakai tautan `https://www.youtube.com/watch?v=TODO-...`. Ganti dengan video asli lewat admin API:
+Kurikulum ada di `core-service/src/db/seed-data.js`: **8 era, 27 bab, 135 soal**, mengikuti materi Sejarah SMA.
+
+| Era | Bab |
+|---|---|
+| Kerajaan Hindu-Buddha | Kutai & Tarumanegara, Sriwijaya, Mataram Kuno, Kediri & Singhasari, Majapahit |
+| Kerajaan Islam | Samudra Pasai, Demak, Aceh, Ternate-Tidore & Gowa-Tallo, Mataram Islam |
+| Masa Kolonial | VOC, Perlawanan Rakyat, Tanam Paksa, Politik Etis & Kebangkitan Nasional, Organisasi Pergerakan Nasional |
+| Pendudukan Jepang dan Proklamasi | Pendudukan Jepang, BPUPKI & PPKI, Proklamasi |
+| Revolusi Kemerdekaan | Pertempuran Mempertahankan Kemerdekaan, Diplomasi & Agresi Militer |
+| Masa Orde Lama | Demokrasi Liberal, Demokrasi Terpimpin, G30S 1965 & Supersemar |
+| Masa Orde Baru | Kebijakan Politik, Pembangunan Ekonomi |
+| Masa Reformasi | Krisis 1997 & Reformasi 1998, Demokratisasi |
+
+Setiap bab memakai video YouTube asli dari kanal edukasi (kejarcita, Pahamify, Edcent, SayaBisa, Kompas.com, Kok Bisa?, dll.). Semua video sudah dicek: ada, boleh di-embed, dan tidak dibatasi umur. Untuk menambah materi, tambahkan era/bab di `seed-data.js` lalu deploy ulang; materi baru masuk otomatis tanpa menghapus progres. Untuk mengganti video satu bab tanpa deploy, pakai admin API (video yang diisi admin tidak ditimpa seed):
 
 ```bash
 curl -X PUT $API/admin/chapters/1 -H "Authorization: Bearer $ADMIN_TOKEN" \

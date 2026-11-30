@@ -2,13 +2,20 @@
 const config = require('./config');
 const { openDatabase } = require('./db');
 const { createApp } = require('./app');
-const { seedContent, seedAccounts, backfillWikiTitles } = require('./db/seed');
+const { seedContent, syncContent, seedAccounts, backfillWikiTitles } = require('./db/seed');
 
 const db = openDatabase(config.dbPath);
 
 if (config.seedOnStart) {
-  // Konten hanya diisi jika database masih kosong; akun & API key hanya dibuat jika belum ada.
+  // Database kosong: isi semua konten. Database lama: tambahkan era/bab baru & video asli dari seed-data
+  // tanpa menghapus akun maupun progres. Akun & API key hanya dibuat jika belum ada.
   if (seedContent(db)) console.log('[seed] konten kurikulum awal dimasukkan');
+  else {
+    const added = syncContent(db);
+    if (added.eras || added.chapters || added.videos) {
+      console.log(`[seed] konten baru ditambahkan: era=${added.eras} bab=${added.chapters} video=${added.videos}`);
+    }
+  }
   backfillWikiTitles(db); // database lama: isi wiki_title yang masih kosong
   seedAccounts(db);
 }

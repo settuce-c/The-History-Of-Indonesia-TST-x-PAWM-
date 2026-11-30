@@ -60,7 +60,12 @@ function createProgressService(db, { curriculum, assessment }) {
       const eraChapters = chapters.filter((c) => c.eraId === era.id);
       // Era yang sudah dilewati (tes awal / tes lompat) terbuka walau era sebelumnya belum selesai.
       const openedBySkip = eraChapters.some((c) => progress.get(c.id)?.skipped_at);
-      const unlocked = previousCompleted || openedBySkip;
+      // Era yang sudah pernah dikerjakan tetap terbuka, misalnya ketika bab baru ditambahkan ke era sebelumnya.
+      const startedBefore = eraChapters.some((c) => {
+        const p = progress.get(c.id);
+        return Boolean(p && (p.watched_at || p.passed_at || p.best_score !== null));
+      });
+      const unlocked = previousCompleted || openedBySkip || startedBefore;
 
       const chs = eraChapters.map((c) => {
         const p = progress.get(c.id);
