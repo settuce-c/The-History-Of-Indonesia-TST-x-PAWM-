@@ -58,8 +58,8 @@ flowchart LR
 | Container | Image | Batas resource | Port |
 |---|---|---|---|
 | `core-service` | build dari `core-service/Dockerfile` (node:22-bookworm-slim) | 256 MB, 0.5 CPU | 3000 (internal saja) |
-| `gateway` | nginx:1.27-alpine | 64 MB, 0.25 CPU | 80 (internal), `127.0.0.1:8080` di STB |
-| `tunnel` | cloudflare/cloudflared | 64 MB, 0.25 CPU | tidak ada (koneksi keluar) |
+| `gateway` | nginx:1.27-alpine | 64 MB, 0.25 CPU | `127.0.0.1:80` (tujuan tunnel) dan `127.0.0.1:8081` (debug) di STB |
+| `tunnel` | cloudflare/cloudflared | 64 MB, 0.25 CPU | tidak ada (koneksi keluar, `network_mode: host`) |
 
 Semua container memakai `restart: unless-stopped` dan image yang mendukung arm64. Tidak ada port yang dibuka ke internet; database hanya berupa file di volume dan tidak punya port.
 
@@ -272,7 +272,7 @@ Dengan Docker (tanpa tunnel):
 
 ```bash
 docker compose up --build core-service gateway
-curl http://localhost:8080/api/health
+curl http://localhost:8081/api/health
 ```
 
 ## 9. Deploy ke STB (Armbian arm64)
@@ -312,17 +312,17 @@ chmod 600 .env
 3. Pada langkah instalasi, salin **token** (string panjang setelah `--token`) ke `TUNNEL_TOKEN` di `.env`. Perintah instalasinya tidak perlu dijalankan, karena cloudflared sudah berjalan sebagai container.
 4. Tab **Public Hostname** → **Add a public hostname**:
    - Subdomain: `kiwi`, Domain: `stei.site`
-   - Service: Type `HTTP`, URL `gateway:80`
+   - Service: Type `HTTP`, URL `localhost:80`
 5. Simpan.
 
-> Jika domain `stei.site` dikelola asisten/dosen, ikuti instruksi mereka untuk mendapatkan token tunnel; yang penting service-nya diarahkan ke `http://gateway:80`.
+> Jika domain `stei.site` dikelola asisten/dosen, ikuti instruksi mereka untuk mendapatkan token tunnel; yang penting service-nya diarahkan ke `http://localhost:80`.
 
 ### 9.5 Jalankan
 
 ```bash
 docker compose up -d --build   # build pertama di STB bisa beberapa menit
 docker compose ps              # ketiga container harus "running", core-service "healthy"
-curl http://127.0.0.1:8080/api/health
+curl http://127.0.0.1:8081/api/health
 curl https://kiwi.stei.site/api/health
 ```
 

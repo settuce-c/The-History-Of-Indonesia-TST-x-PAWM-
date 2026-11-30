@@ -1,7 +1,7 @@
 # TheHistoryOfIndonesia - Learning Path Service
 # Jalankan di STB (arm64):   docker compose up -d --build
 # Uji lokal tanpa tunnel:    docker compose up --build core-service gateway
-#                            lalu buka http://localhost:8080/api/health
+#                            lalu buka http://localhost:8081/api/health
 
 services:
   core-service:
