@@ -6,6 +6,9 @@ import { useFetch } from '../../lib/useFetch';
 import { ErrorView, Loading, Pill, ProgressBar, ScreenTitle, SectionTitle, StatusBadge } from '../../components/ui';
 import { colors, font, radius, space, statusStyle } from '../../lib/theme';
 
+const BADGE_WIDTH = 124;
+const BADGE_GAP = 10;
+
 function Tile({ label, value, note, icon }) {
   return (
     <View style={styles.tile}>
@@ -43,8 +46,24 @@ export default function ProgressScreen() {
           <Tile label="Lencana" icon="medal-outline" value={summary.badgeCount} />
         </View>
 
-        <SectionTitle>Koleksi lencana</SectionTitle>
-        <View style={styles.badges}>
+        <SectionTitle
+          right={
+            <Text style={styles.badgeCount}>
+              {badges.length}/{eras.length} diraih
+            </Text>
+          }
+        >
+          Koleksi lencana
+        </SectionTitle>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.badgeScroll}
+          contentContainerStyle={styles.badges}
+          decelerationRate="fast"
+          snapToInterval={BADGE_WIDTH + BADGE_GAP}
+          snapToAlignment="start"
+        >
           {eras.map((era) => {
             const earned = badges.find((b) => b.eraId === era.id);
             return (
@@ -55,11 +74,13 @@ export default function ProgressScreen() {
                 <Text style={styles.badgeName} numberOfLines={2}>
                   {era.title}
                 </Text>
-                <Text style={styles.badgeSub}>{earned ? `Rata-rata ${earned.averageScore}` : 'Belum diraih'}</Text>
+                <Text style={styles.badgeSub} numberOfLines={1}>
+                  {earned ? `Rata-rata ${earned.averageScore}` : 'Belum diraih'}
+                </Text>
               </View>
             );
           })}
-        </View>
+        </ScrollView>
         <Text style={styles.hint}>Lencana diberikan saat satu era diselesaikan lewat kuis bab dengan rata-rata minimal 90. Bab yang dilewati lewat tes tidak memberi lencana.</Text>
 
         <SectionTitle>Nilai per bab</SectionTitle>
@@ -113,9 +134,12 @@ const styles = StyleSheet.create({
   tileValue: { ...font.extrabold, fontSize: 24, color: colors.text },
   tileNote: { ...font.semibold, fontSize: 12, color: colors.successInk },
 
-  badges: { flexDirection: 'row', gap: 10 },
+  badgeCount: { ...font.semibold, fontSize: 12, color: colors.muted },
+  // Baris lencana menempel ke tepi layar (keluar dari padding kontainer) supaya terlihat bisa digeser.
+  badgeScroll: { marginHorizontal: -space.xl },
+  badges: { flexDirection: 'row', gap: BADGE_GAP, paddingHorizontal: space.xl },
   badge: {
-    flex: 1,
+    width: BADGE_WIDTH,
     alignItems: 'center',
     gap: 6,
     padding: 14,
@@ -125,7 +149,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   badgeIcon: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
-  badgeName: { ...font.bold, fontSize: 12, textAlign: 'center', color: colors.text, lineHeight: 16 },
+  badgeName: { ...font.bold, fontSize: 12, textAlign: 'center', color: colors.text, lineHeight: 16, minHeight: 32 },
   badgeSub: { ...font.medium, fontSize: 11, color: colors.muted },
   hint: { ...font.regular, fontSize: 12, color: colors.muted, marginTop: 10, lineHeight: 18 },
 
