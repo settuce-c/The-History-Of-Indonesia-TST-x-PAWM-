@@ -9,7 +9,7 @@ import { Button, Field } from '../components/ui';
 import { Candi, KawungPattern } from '../components/Ornament';
 import { colors, font, space } from '../lib/theme';
 
-const CHIPS = ['3 era sejarah', 'Kuis tiap bab', 'Koleksi lencana'];
+const CHIPS = ['8 era sejarah', 'Kuis tiap bab', 'Koleksi lencana'];
 
 export default function LoginScreen() {
   const { signIn } = useSession();
@@ -54,7 +54,7 @@ export default function LoginScreen() {
           </View>
           <Text style={styles.title}>Jelajahi sejarah Indonesia, satu era demi satu era.</Text>
           <Text style={styles.subtitle}>
-            Dari Kutai dan Sriwijaya sampai Kebangkitan Nasional — belajar lewat video, ringkasan, dan kuis.
+            Dari Kutai dan Sriwijaya sampai Reformasi — belajar lewat video, ringkasan, dan kuis.
           </Text>
 
           <View style={{ marginTop: space.xl }}>
