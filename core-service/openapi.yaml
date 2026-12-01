@@ -174,6 +174,29 @@ components:
         events: { type: array, items: { $ref: '#/components/schemas/HistoricalItem' } }
         figures: { type: array, items: { $ref: '#/components/schemas/HistoricalItem' } }
         nextChapter: { type: object, nullable: true }
+    LingogoLanguage:
+      type: object
+      properties:
+        code: { type: string, example: jv_ID }
+        name: { type: string, example: Bahasa Jawa }
+        nativeName: { type: string, example: Basa Jawa }
+        isApproximate: { type: boolean, description: true = data asli belum ada, memakai bahasa terdekat }
+        phraseCount: { type: integer, nullable: true }
+    LingogoCity:
+      type: object
+      properties:
+        code: { type: string, example: '3576' }
+        name: { type: string, example: Kota Mojokerto }
+        type: { type: string, nullable: true, example: kota }
+        province: { type: string, nullable: true, example: Jawa Timur }
+        languages: { type: array, items: { $ref: '#/components/schemas/LingogoLanguage' } }
+    LingogoPhrase:
+      type: object
+      properties:
+        key: { type: string }
+        text: { type: string, example: Sugeng enjing }
+        pronunciation: { type: string, nullable: true, example: su-ngeng en-jing }
+        meaning: { type: string, nullable: true, example: Selamat pagi }
     RelatedClasses:
       type: object
       properties:
@@ -399,6 +422,74 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+  /lingogo/featured:
+    get:
+      tags: [Learning]
+      summary: Sapa Nusantara — bahasa daerah dari kota bersejarah bab ini (LingoGo, API kelompok mitra)
+      description: |
+        Setiap bab dikaitkan dengan satu kota tempat peristiwanya terjadi (mis. Majapahit -> Mojokerto).
+        Backend memanggil `GET /cities?q=` lalu `GET /cities/{code}/phrasebook` milik LingoGo dengan
+        X-API-Key dari LingoGo, dan mengembalikan bahasa daerah kota itu beserta beberapa frasa sapaan.
+        Hasil di-cache 6 jam. Tanpa `chapterId` dipakai kota bawaan (Yogyakarta). Bila LingoGo tidak bisa
+        dihubungi, respons tetap 200 dengan `available=false` (atau cache lama).
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: chapterId, in: query, required: false, schema: { type: integer } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  available: { type: boolean }
+                  source: { type: object, properties: { name: { type: string, example: LingoGo }, url: { type: string } } }
+                  chapter: { type: object, nullable: true, properties: { id: { type: integer }, title: { type: string } } }
+                  reason: { type: string, example: Situs Trowulan, bekas ibu kota Majapahit, ada di Mojokerto. }
+                  city: { $ref: '#/components/schemas/LingogoCity' }
+                  language: { $ref: '#/components/schemas/LingogoLanguage' }
+                  category: { type: string, example: Salam }
+                  phrases: { type: array, items: { $ref: '#/components/schemas/LingogoPhrase' } }
+                  phraseCount: { type: integer }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /lingogo/cities:
+    get:
+      tags: [Learning]
+      summary: Cari kota di LingoGo (untuk Sapa Nusantara)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: q, in: query, required: true, schema: { type: string, minLength: 2, maxLength: 60 }, example: surabaya }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: object, properties: { available: { type: boolean }, cities: { type: array, items: { $ref: '#/components/schemas/LingogoCity' } } } } } } }
+        '400': { description: Input tidak valid }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /lingogo/cities/{code}/phrasebook:
+    get:
+      tags: [Learning]
+      summary: Semua frasa bahasa daerah satu kota, per kategori (LingoGo)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: code, in: path, required: true, schema: { type: string }, example: '3576' }
+        - { name: lang, in: query, required: false, schema: { type: string }, description: Salah satu bahasa kota (kosong = bahasa utama) }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  city: { $ref: '#/components/schemas/LingogoCity' }
+                  language: { $ref: '#/components/schemas/LingogoLanguage' }
+                  availableLanguages: { type: array, items: { $ref: '#/components/schemas/LingogoLanguage' } }
+                  categories:
+                    type: array
+                    items: { type: object, properties: { code: { type: string }, name: { type: string }, phrases: { type: array, items: { $ref: '#/components/schemas/LingogoPhrase' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '502': { description: LingoGo tidak bisa dihubungi atau kota tidak ditemukan (LINGOGO_UNAVAILABLE) }
   /chapters/{id}/watched:
     post:
       tags: [Learning]

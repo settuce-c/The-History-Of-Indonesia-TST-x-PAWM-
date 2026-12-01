@@ -56,6 +56,13 @@ module.exports = {
     timeoutMs: Number(process.env.CLASSROOM_TIMEOUT_MS) || 5000,
     cacheMinutes: Number(process.env.CLASSROOM_CACHE_MINUTES) || 30,
   },
+  // LingoGo (tourism-language-service kelompok mitra) — API yang KITA panggil. Key dari mereka, hanya di .env.
+  lingogo: {
+    baseUrl: process.env.TOURISM_API_URL || 'https://lingogo.stei.site/api',
+    apiKey: process.env.TOURISM_API_KEY || '',
+    timeoutMs: Number(process.env.TOURISM_TIMEOUT_MS) || 6000,
+    cacheMinutes: Number(process.env.TOURISM_CACHE_MINUTES) || 360, // data frasa jarang berubah
+  },
   seed: {
     admin: {
       email: process.env.SEED_ADMIN_EMAIL || 'admin@thehistoryofid.test',

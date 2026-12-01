@@ -59,6 +59,8 @@ function createTestContext(opts = {}) {
     wikipedia: opts.wikipedia,
     // Bawaan test: Edvanta tidak dikonfigurasi (tanpa key), kecuali test memberi opts.edvanta.
     edvanta: { apiKey: '', ...opts.edvanta },
+    // Sama untuk LingoGo: tidak dikonfigurasi kecuali test memberi opts.lingogo.
+    lingogo: { apiKey: '', ...opts.lingogo },
     now: opts.now,
     logger: silent,
   });

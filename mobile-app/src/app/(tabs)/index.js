@@ -10,6 +10,7 @@ import { Avatar } from '../../components/Avatar';
 import { Button, ErrorView, Loading, ProgressBar, SectionTitle } from '../../components/ui';
 import { Kawung } from '../../components/Ornament';
 import { EdvantaCard } from '../../components/EdvantaCard';
+import { LingogoCard } from '../../components/LingogoCard';
 import { colors, font, radius, space } from '../../lib/theme';
 
 function greeting() {
@@ -100,6 +101,9 @@ export default function HomeScreen() {
             {summary.averageScore != null && <Text style={{ color: '#FFFFFF', ...font.bold }}>{summary.averageScore}</Text>}
           </Text>
         </View>
+
+        {/* Sapa Nusantara: bahasa daerah dari LingoGo (API kelompok mitra) — tersembunyi bila tidak tersedia */}
+        <LingogoCard chapterId={edvantaChapterId} style={{ marginBottom: space.md }} />
 
         {/* Kelas dari Edvanta (API kelompok mitra) — tersembunyi bila Edvanta tidak tersedia */}
         {edvantaChapterId != null && <EdvantaCard chapterId={edvantaChapterId} />}

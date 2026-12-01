@@ -14,9 +14,11 @@ const { assessmentRoutes } = require('./assessment/routes');
 const { progressRoutes } = require('./progress/routes');
 const { knowledgeRoutes } = require('./knowledge/routes');
 const { publicRoutes } = require('./public/routes');
+const { lingogoRoutes } = require('./knowledge/lingogoRoutes');
 const { createGeminiClient } = require('./integrations/gemini');
 const { createWikipediaClient, createWikiService } = require('./integrations/wikipedia');
 const { createEdvantaClient, createEdvantaService } = require('./integrations/edvanta');
+const { createLingogoClient, createLingogoService } = require('./integrations/lingogo');
 const { createAiQuizService } = require('./assessment/aiQuiz');
 const { createPlacementService } = require('./progress/placement');
 const { mountDocs } = require('./docs');
@@ -45,7 +47,13 @@ function createServices(db, deps = {}) {
     now: deps.now,
     logger: deps.logger,
   });
-  return { identity, curriculum, knowledge, assessment, progress, placement, aiQuiz, wiki, edvanta };
+  const lingogoConfig = { ...config.lingogo, ...deps.lingogo };
+  const lingogo = createLingogoService(createLingogoClient({ ...lingogoConfig, fetch: fetchImpl }), {
+    cacheMinutes: lingogoConfig.cacheMinutes,
+    now: deps.now,
+    logger: deps.logger,
+  });
+  return { identity, curriculum, knowledge, assessment, progress, placement, aiQuiz, wiki, edvanta, lingogo };
 }
 
 function createApp(db, deps = {}) {
@@ -81,6 +89,7 @@ function createApp(db, deps = {}) {
   app.use('/api', assessmentRoutes(services, mw, db));
   app.use('/api', progressRoutes(services, mw));
   app.use('/api', knowledgeRoutes(services, mw));
+  app.use('/api', lingogoRoutes(services, mw));
   app.use('/api', publicRoutes(services, mw));
 
   app.use(mwLib.notFoundHandler);

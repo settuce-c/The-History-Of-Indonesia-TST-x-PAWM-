@@ -58,6 +58,7 @@ function RootNavigator() {
         <Stack.Screen name="placement-result" options={{ gestureEnabled: false }} />
         <Stack.Screen name="test-out/[id]" options={{ gestureEnabled: false }} />
         <Stack.Screen name="how-it-works" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="sapa-nusantara" />
       </Stack.Protected>
 
       <Stack.Protected guard={!signedIn} redirectTo="/(tabs)">

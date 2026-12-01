@@ -90,4 +90,9 @@ export const Api = {
   submitTestOut: (eraId, answers) => request(`/eras/${eraId}/test-out`, { method: 'POST', body: { answers } }),
   // Detail tokoh/peristiwa + ringkasan Wikipedia
   item: (id) => request(`/items/${id}`),
+  // Sapa Nusantara: bahasa daerah dari LingoGo (API mitra), lewat backend kita di STB
+  lingogoFeatured: (chapterId) => request(`/lingogo/featured${chapterId != null ? `?chapterId=${chapterId}` : ''}`),
+  lingogoCities: (q) => request(`/lingogo/cities?q=${encodeURIComponent(q)}`),
+  lingogoPhrasebook: (code, lang) =>
+    request(`/lingogo/cities/${encodeURIComponent(code)}/phrasebook${lang ? `?lang=${encodeURIComponent(lang)}` : ''}`),
 };
