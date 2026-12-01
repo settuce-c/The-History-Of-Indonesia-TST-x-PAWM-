@@ -49,6 +49,13 @@ module.exports = {
     timeoutMs: Number(process.env.WIKI_TIMEOUT_MS) || 4000,
     cacheDays: Number(process.env.WIKI_CACHE_DAYS) || 7,
   },
+  // Edvanta (classroom-service kelompok mitra) — API yang KITA panggil. Key dari mereka, hanya di .env.
+  edvanta: {
+    baseUrl: process.env.CLASSROOM_API_URL || 'https://edvanta.stei.site/api',
+    apiKey: process.env.CLASSROOM_API_KEY || '',
+    timeoutMs: Number(process.env.CLASSROOM_TIMEOUT_MS) || 5000,
+    cacheMinutes: Number(process.env.CLASSROOM_CACHE_MINUTES) || 30,
+  },
   seed: {
     admin: {
       email: process.env.SEED_ADMIN_EMAIL || 'admin@thehistoryofid.test',

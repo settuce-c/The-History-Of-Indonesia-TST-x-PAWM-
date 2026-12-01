@@ -76,6 +76,7 @@ export const Api = {
   eras: () => request('/eras'),
   eraChapters: (eraId) => request(`/eras/${eraId}/chapters`),
   chapter: (id) => request(`/chapters/${id}`),
+  relatedClasses: (id) => request(`/chapters/${id}/related-classes`), // kelas dari Edvanta (API mitra)
   markWatched: (id) => request(`/chapters/${id}/watched`, { method: 'POST' }),
   quiz: (id) => request(`/chapters/${id}/quiz`),
   submitQuiz: (id, answers) => request(`/chapters/${id}/quiz/submit`, { method: 'POST', body: { answers } }),

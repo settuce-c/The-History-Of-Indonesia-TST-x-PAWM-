@@ -37,7 +37,7 @@ Service menegakkan aturan belajar di server:
 | Learning Progress | `core-service/src/progress` | Status tonton, kelulusan bab, pembukaan era, lencana, tes awal & tes lompat (`skipped`) |
 | Identity & Access | `core-service/src/identity` | Akun, JWT, role, API key kelompok lain |
 | Open Host Service | `core-service/src/public` | API publik stabil untuk kelompok lain |
-| Integrasi eksternal | `core-service/src/integrations` | Klien Gemini API & Wikipedia (diinjeksi, mudah dipalsukan di test) |
+| Integrasi eksternal | `core-service/src/integrations` | Klien Gemini API, Wikipedia & Edvanta (API mitra) — diinjeksi, mudah dipalsukan di test |
 
 **Stack:** Node.js 22 LTS, Express 5, SQLite (better-sqlite3), zod (validasi), bcrypt, JWT, Swagger UI, Jest + supertest, Nginx, Cloudflare Tunnel, Docker Compose di STB Armbian arm64.
 
@@ -84,6 +84,7 @@ Base URL: `https://kiwi.stei.site/api`
 | GET | `/eras` | JWT | Semua era + status `locked` / `unlocked` / `completed`; era terkunci membawa `lock` (alasan + `testOutAvailable`) |
 | GET | `/eras/:id/chapters` | JWT | Bab di era + status tiap bab |
 | GET | `/chapters/:id` | JWT | Video, ringkasan, peristiwa & tokoh terkait, `wikiSummary` (403 jika era terkunci) |
+| GET | `/chapters/:id/related-classes` | JWT | Rekomendasi kelas dari **Edvanta** (API kelompok mitra) untuk bab ini |
 | GET | `/items/:id` | JWT | Detail peristiwa/tokoh + `wikiSummary` |
 | POST | `/chapters/:id/watched` | JWT | Tandai video sudah ditonton |
 | GET | `/chapters/:id/quiz` | JWT | Soal **tanpa** kunci jawaban |
@@ -158,6 +159,8 @@ Semua error memakai format yang sama:
 Variabel `.env`: `GEMINI_API_KEY` (wajib untuk fitur ini), `GEMINI_MODEL` (default `gemini-2.5-flash`), `GEMINI_TIMEOUT_MS` (default 25000).
 
 **Materi dari Wikipedia.** Modul `src/integrations/wikipedia.js` memanggil `https://id.wikipedia.org/api/rest_v1/page/summary/<judul>` dengan header `User-Agent` yang jelas (`WIKI_USER_AGENT`). Bab dan tokoh/peristiwa punya kolom `wiki_title`; `GET /api/chapters/:id` dan `GET /api/items/:id` menambahkan `wikiSummary` (`extract`, `url`, atribusi CC BY-SA 4.0). Hasil di-**cache di database** (tabel `wiki_cache`) selama 7 hari (`WIKI_CACHE_DAYS`); artikel yang tidak ditemukan di-cache 1 hari. Jika Wikipedia gagal, materi tetap dikembalikan dengan `wikiSummary: null` (atau cache lama bila ada), tidak error.
+
+**Kelas dari Edvanta (API kelompok mitra).** Modul `src/integrations/edvanta.js` memanggil `GET https://edvanta.stei.site/api/classes` milik Edvanta (classroom-service) dengan header `X-API-Key` dari mereka (`CLASSROOM_API_KEY` di `.env`; URL bisa diganti lewat `CLASSROOM_API_URL`). `GET /api/chapters/:id/related-classes` mencari kelas yang judul/deskripsi/kategorinya memuat `topicTags` bab (filter PocketBase, kata kunci dibersihkan dari tanda kutip) → `match: "topic"`; bila tidak ada, dikembalikan kelas terbaru → `match: "general"`. Hanya data kelas yang diambil; tidak ada data pengguna kita yang dikirim ke Edvanta. Hasil di-cache di memori 30 menit (`CLASSROOM_CACHE_MINUTES`). Jika Edvanta mati, respons tetap 200 dengan `available: false` (atau cache lama) dan aplikasi menyembunyikan kartunya.
 
 **Database lama (STB).** Kolom baru ditambahkan otomatis saat service start (migrasi ringan di `src/db/index.js`) dan `wiki_title` diisi untuk data yang sudah ada, sehingga **tidak perlu** `seed:reset` (yang akan menghapus progres). Era dan bab baru dari `seed-data.js` juga ditambahkan otomatis saat start (`syncContent` di `src/db/seed.js`), dan video placeholder `TODO-...` diganti video asli. Akun, progres, lencana, serta suntingan admin tidak diubah.
 

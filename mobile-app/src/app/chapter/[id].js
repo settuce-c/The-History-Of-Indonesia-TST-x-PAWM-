@@ -9,6 +9,7 @@ import { useFetch } from '../../lib/useFetch';
 import { Button, ErrorView, IconButton, Loading } from '../../components/ui';
 import { VideoPlayer } from '../../components/VideoPlayer';
 import { WikiCard } from '../../components/WikiCard';
+import { EdvantaCard } from '../../components/EdvantaCard';
 import { FigureModal } from '../../components/FigureModal';
 import { colors, font, initials, radius, space } from '../../lib/theme';
 
@@ -178,6 +179,8 @@ export default function ChapterScreen() {
         )}
 
         <WikiCard wiki={ch.wikiSummary} />
+
+        <EdvantaCard chapterId={ch.id} />
 
         {ch.nextChapter && (
           <Pressable onPress={() => router.replace(`/chapter/${ch.nextChapter.id}`)} style={styles.next}>

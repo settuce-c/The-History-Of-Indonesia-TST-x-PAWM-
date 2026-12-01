@@ -16,6 +16,7 @@ const { knowledgeRoutes } = require('./knowledge/routes');
 const { publicRoutes } = require('./public/routes');
 const { createGeminiClient } = require('./integrations/gemini');
 const { createWikipediaClient, createWikiService } = require('./integrations/wikipedia');
+const { createEdvantaClient, createEdvantaService } = require('./integrations/edvanta');
 const { createAiQuizService } = require('./assessment/aiQuiz');
 const { createPlacementService } = require('./progress/placement');
 const { mountDocs } = require('./docs');
@@ -38,7 +39,13 @@ function createServices(db, deps = {}) {
     cacheDays: wikiConfig.cacheDays,
     now: deps.now,
   });
-  return { identity, curriculum, knowledge, assessment, progress, placement, aiQuiz, wiki };
+  const edvantaConfig = { ...config.edvanta, ...deps.edvanta };
+  const edvanta = createEdvantaService(createEdvantaClient({ ...edvantaConfig, fetch: fetchImpl }), {
+    cacheMinutes: edvantaConfig.cacheMinutes,
+    now: deps.now,
+    logger: deps.logger,
+  });
+  return { identity, curriculum, knowledge, assessment, progress, placement, aiQuiz, wiki, edvanta };
 }
 
 function createApp(db, deps = {}) {

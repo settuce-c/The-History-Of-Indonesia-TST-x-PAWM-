@@ -33,7 +33,7 @@ const updateChapterSchema = nonEmpty(z.object(chapterFields).partial().strict())
 
 const wikiDraftSchema = z.object({ wikiTitle: wikiTitle.optional() }).strict();
 
-function curriculumRoutes({ curriculum, progress, knowledge, assessment, wiki }, mw) {
+function curriculumRoutes({ curriculum, progress, knowledge, assessment, wiki, edvanta }, mw) {
   const r = express.Router();
   const admin = [mw.auth, mw.admin];
 
@@ -71,6 +71,14 @@ function curriculumRoutes({ curriculum, progress, knowledge, assessment, wiki },
       wikiSummary,
       nextChapter: next ? { id: next.id, title: next.title, eraId: next.eraId } : null,
     });
+  });
+
+  // GET /api/chapters/:id/related-classes -> rekomendasi kelas dari Edvanta (API kelompok mitra).
+  // Dipisah dari detail bab agar halaman bab tidak ikut lambat bila Edvanta lambat/mati.
+  r.get('/chapters/:id/related-classes', mw.auth, validate(idParam, 'params'), async (req, res) => {
+    const chapter = curriculum.requireChapter(req.valid.params.id);
+    progress.assertChapterAccessible(req.user.id, chapter);
+    res.json({ chapterId: chapter.id, ...(await edvanta.relatedClasses(chapter)) });
   });
 
   // POST /api/admin/chapters/:id/wiki-draft -> DRAF ringkasan dari Wikipedia (tidak disimpan otomatis)

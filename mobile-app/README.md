@@ -37,10 +37,10 @@ flowchart TD
 | Hasil tes awal | `src/app/placement-result.js` | `GET /me/placement` |
 | Tes lompat per era | `src/app/test-out/[id].js` | `GET/POST /eras/:id/test-out` |
 | Cara kerja belajar (ikon ⓘ) | `src/app/how-it-works.js` | – |
-| Beranda (dashboard) | `src/app/(tabs)/index.js` | `GET /me/progress`, `GET /me/placement` |
+| Beranda (dashboard + kelas Edvanta) | `src/app/(tabs)/index.js` | `GET /me/progress`, `GET /me/placement`, `GET /chapters/:id/related-classes` |
 | Jelajah (garis waktu era) | `src/app/(tabs)/explore.js` | `GET /eras` |
 | Detail Era | `src/app/era/[id].js` | `GET /eras/:id/chapters` |
-| Detail Bab (+ Wikipedia, detail tokoh) | `src/app/chapter/[id].js` | `GET /chapters/:id`, `POST /chapters/:id/watched`, `GET /items/:id` |
+| Detail Bab (+ Wikipedia, detail tokoh, kelas Edvanta) | `src/app/chapter/[id].js` | `GET /chapters/:id`, `POST /chapters/:id/watched`, `GET /items/:id`, `GET /chapters/:id/related-classes` |
 | Kuis | `src/app/quiz/[id].js` | `GET /chapters/:id/quiz`, `POST /chapters/:id/quiz/submit` |
 | Progres | `src/app/(tabs)/progress.js` | `GET /me/progress` |
 | Profil (avatar bawaan) | `src/app/(tabs)/profile.js` | `GET /me`, `PUT /me`, `GET /me/placement` |

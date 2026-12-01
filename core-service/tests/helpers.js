@@ -53,7 +53,15 @@ function createTestContext(opts = {}) {
     },
     silent
   );
-  const app = createApp(db, { fetch: opts.fetch || offlineFetch, gemini: opts.gemini, wikipedia: opts.wikipedia, now: opts.now });
+  const app = createApp(db, {
+    fetch: opts.fetch || offlineFetch,
+    gemini: opts.gemini,
+    wikipedia: opts.wikipedia,
+    // Bawaan test: Edvanta tidak dikonfigurasi (tanpa key), kecuali test memberi opts.edvanta.
+    edvanta: { apiKey: '', ...opts.edvanta },
+    now: opts.now,
+    logger: silent,
+  });
   const api = () => request(app);
 
   async function login(account) {

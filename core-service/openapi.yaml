@@ -174,6 +174,23 @@ components:
         events: { type: array, items: { $ref: '#/components/schemas/HistoricalItem' } }
         figures: { type: array, items: { $ref: '#/components/schemas/HistoricalItem' } }
         nextChapter: { type: object, nullable: true }
+    RelatedClasses:
+      type: object
+      properties:
+        chapterId: { type: integer }
+        source: { type: object, properties: { name: { type: string, example: Edvanta }, url: { type: string, example: https://edvanta.stei.site } } }
+        available: { type: boolean, description: false jika Edvanta belum dikonfigurasi atau tidak bisa dihubungi }
+        match: { type: string, nullable: true, enum: [topic, general], description: topic = cocok dengan topik bab; general = kelas terbaru }
+        classes:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              title: { type: string }
+              description: { type: string }
+              category: { type: string, nullable: true }
+              lessonCount: { type: integer, nullable: true }
     StudentQuestion:
       type: object
       description: Soal TANPA kunci jawaban
@@ -363,6 +380,22 @@ paths:
       parameters: [{ $ref: '#/components/parameters/Id' }]
       responses:
         '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/ChapterDetail' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /chapters/{id}/related-classes:
+    get:
+      tags: [Learning]
+      summary: Rekomendasi kelas dari Edvanta (API kelompok mitra) untuk bab ini
+      description: |
+        Backend memanggil `GET /classes` milik Edvanta (classroom-service) dengan X-API-Key dari Edvanta,
+        mencari kelas yang judul/deskripsi/kategorinya memuat topik bab (`match=topic`). Bila tidak ada,
+        dikembalikan kelas terbaru Edvanta (`match=general`). Hasil di-cache 30 menit. Bila Edvanta
+        tidak bisa dihubungi, respons tetap 200 dengan `available=false` dan `classes` kosong (atau cache lama).
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/RelatedClasses' } } } }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }

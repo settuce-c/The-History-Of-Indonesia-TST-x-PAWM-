@@ -9,6 +9,7 @@ import { useFetch } from '../../lib/useFetch';
 import { Avatar } from '../../components/Avatar';
 import { Button, ErrorView, Loading, ProgressBar, SectionTitle } from '../../components/ui';
 import { Kawung } from '../../components/Ornament';
+import { EdvantaCard } from '../../components/EdvantaCard';
 import { colors, font, radius, space } from '../../lib/theme';
 
 function greeting() {
@@ -49,6 +50,8 @@ export default function HomeScreen() {
   const next = findNext(eras);
   const nextPct = next ? (next.chapter.watched ? 50 : 0) + (next.chapter.passed ? 50 : 0) : 0;
   const remaining = summary.totalChapters - summary.completedChapters;
+  // Topik rekomendasi Edvanta: bab yang sedang dipelajari; bila semua tuntas, bab pertama (era 1 selalu terbuka).
+  const edvantaChapterId = next?.chapter.id ?? eras[0]?.chapters[0]?.id;
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.bg }}>
@@ -97,6 +100,9 @@ export default function HomeScreen() {
             {summary.averageScore != null && <Text style={{ color: '#FFFFFF', ...font.bold }}>{summary.averageScore}</Text>}
           </Text>
         </View>
+
+        {/* Kelas dari Edvanta (API kelompok mitra) — tersembunyi bila Edvanta tidak tersedia */}
+        {edvantaChapterId != null && <EdvantaCard chapterId={edvantaChapterId} />}
 
         {/* Ajakan tes awal (hanya jika belum pernah) */}
         {placement && !placement.taken && (
