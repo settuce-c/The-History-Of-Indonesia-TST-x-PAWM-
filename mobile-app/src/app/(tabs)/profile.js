@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { Api, API_URL, errorMessage } from '../../lib/api';
+import { Api, errorMessage } from '../../lib/api';
 import { useSession } from '../../lib/session';
 import { useFetch } from '../../lib/useFetch';
 import { Button, Field, SectionTitle } from '../../components/ui';
@@ -138,13 +138,6 @@ export default function ProfileScreen() {
             </>
           )}
 
-          <SectionTitle>Tentang aplikasi</SectionTitle>
-          <View style={[styles.card, { gap: 12 }]}>
-            <Row icon="school-outline" title="The History of Indonesia" sub="II3160 TST × II3140 PAWM" />
-            <Row icon="server-outline" title="Server API" sub={API_URL} />
-            {isAdmin && <Row icon="document-text-outline" title="Dokumentasi API (Swagger)" sub={`${API_URL}/docs`} />}
-          </View>
-
           <Button title="Keluar" icon="log-out-outline" variant="danger" onPress={confirmSignOut} style={{ marginTop: space.xl }} />
         </ScrollView>
       </KeyboardAvoidingView>
@@ -175,22 +168,6 @@ function MenuRow({ icon, title, sub, onPress }) {
       </View>
       <Ionicons name="chevron-forward" size={18} color={colors.muted} />
     </Pressable>
-  );
-}
-
-function Row({ icon, title, sub }) {
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-      <View style={styles.rowIcon}>
-        <Ionicons name={icon} size={18} color={colors.navy} />
-      </View>
-      <View style={{ flex: 1 }}>
-        <Text style={styles.rowTitle}>{title}</Text>
-        <Text style={styles.rowSub} numberOfLines={1}>
-          {sub}
-        </Text>
-      </View>
-    </View>
   );
 }
 

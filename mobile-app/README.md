@@ -45,7 +45,7 @@ flowchart TD
 | Kuis | `src/app/quiz/[id].js` | `GET /chapters/:id/quiz`, `POST /chapters/:id/quiz/submit` |
 | Progres | `src/app/(tabs)/progress.js` | `GET /me/progress` |
 | Profil (avatar bawaan) | `src/app/(tabs)/profile.js` | `GET /me`, `PUT /me`, `GET /me/placement` |
-| **Admin** › Dasbor | `src/components/admin/AdminDashboard.js` (tab pertama bila role admin) | `GET /admin/overview`, `GET /admin/api-keys`, `GET /lingogo/featured`, `GET /edvanta/classes` |
+| **Admin** › Dasbor | `src/components/admin/AdminDashboard.js` (tab pertama bila role admin) | `GET /admin/overview`, `GET /lingogo/featured`, `GET /edvanta/classes` |
 | **Admin** › Materi | `src/app/(tabs)/materi.js` | `GET /admin/curriculum` |
 | **Admin** › Detail bab (soal + kunci, generate AI, setujui/hapus, hasil siswa) | `src/app/admin/chapter/[id].js` | `GET /admin/chapters/:id/results`, `GET /admin/chapters/:id/questions`, `POST /admin/chapters/:id/generate-quiz`, `POST /admin/questions/:id/approve`, `DELETE /admin/questions/:id` |
 | **Admin** › Siswa | `src/app/(tabs)/siswa.js` | `GET /admin/students` |

@@ -107,7 +107,6 @@ export const Api = {
     request(`/admin/chapters/${chapterId}/generate-quiz`, { method: 'POST', body: { count }, timeoutMs: 90000 }),
   adminApproveQuestion: (id) => request(`/admin/questions/${id}/approve`, { method: 'POST' }),
   adminDeleteQuestion: (id) => request(`/admin/questions/${id}`, { method: 'DELETE' }),
-  adminApiKeys: () => request('/admin/api-keys'),
   // Kelas Edvanta: katalog kelas dari Edvanta (API mitra), lewat backend kita di STB
   edvantaClasses: ({ chapterId, q } = {}) => {
     const params = new URLSearchParams();

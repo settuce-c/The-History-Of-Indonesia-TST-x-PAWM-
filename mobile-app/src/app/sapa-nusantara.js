@@ -133,7 +133,7 @@ export default function SapaNusantaraScreen() {
             </View>
           ))}
 
-          <Text style={styles.attribution}>Data bahasa daerah dari LingoGo, layanan bahasa wisata kelompok mitra.</Text>
+          <Text style={styles.attribution}>Frasa bahasa daerah disediakan oleh LingoGo.</Text>
         </ScrollView>
       )}
     </View>

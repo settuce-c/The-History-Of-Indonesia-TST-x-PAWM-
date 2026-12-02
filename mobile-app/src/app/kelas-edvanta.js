@@ -41,7 +41,7 @@ export default function KelasEdvantaScreen() {
         <Text style={styles.kicker}>KELAS EDVANTA</Text>
         <Text style={styles.heroTitle}>Belajar lebih lanjut</Text>
         <Text style={styles.heroSub}>
-          {data?.available ? `${data.totalItems} kelas ${q ? `untuk "${q}"` : 'tersedia'} · ` : ''}Edvanta, layanan kelas digital mitra
+          {data?.available ? `${data.totalItems} kelas ${q ? `untuk "${q}"` : 'tersedia'} · ` : ''}dari Edvanta
         </Text>
 
         <View style={styles.searchRow}>
@@ -90,7 +90,7 @@ export default function KelasEdvantaScreen() {
               Menampilkan {data.classes.length} dari {data.totalItems} kelas. Gunakan pencarian untuk kelas lainnya.
             </Text>
           ) : null}
-          <Text style={styles.attribution}>Data kelas dari Edvanta, layanan kelas digital kelompok mitra.</Text>
+          <Text style={styles.attribution}>Kelas disediakan oleh Edvanta.</Text>
         </ScrollView>
       )}
     </View>

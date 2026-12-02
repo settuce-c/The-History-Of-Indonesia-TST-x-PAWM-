@@ -16,13 +16,12 @@ import { colors, font, radius, space } from '../../lib/theme';
 
 /**
  * Dasbor admin: ringkasan siswa & kuis, draf soal AI yang menunggu, aktivitas terbaru,
- * data dari API kelompok mitra (LingoGo & Edvanta), dan status API key mitra.
+ * dan data dari API kelompok mitra (LingoGo & Edvanta).
  */
 export function AdminDashboard() {
   const router = useRouter();
   const { user } = useSession();
   const { data, error, loading, refreshing, refresh, reload } = useFetch(() => Api.adminOverview());
-  const { data: keys } = useFetch(() => Api.adminApiKeys());
 
   if (loading) return <Loading />;
   if (error && !data) return <ErrorView error={error} onRetry={reload} />;
@@ -106,31 +105,9 @@ export function AdminDashboard() {
           )}
         </View>
 
-        <SectionTitle>Data dari kelompok mitra</SectionTitle>
+        <SectionTitle>Jelajahi juga</SectionTitle>
         <LingogoCard style={{ marginTop: 0 }} />
         <EdvantaCard style={{ marginTop: space.md }} />
-
-        <SectionTitle>API key kelompok mitra</SectionTitle>
-        <View style={styles.card}>
-          {!keys?.data?.length ? (
-            <Text style={styles.empty}>Belum ada API key yang diterbitkan.</Text>
-          ) : (
-            keys.data.map((k, i) => (
-              <View key={k.id} style={[styles.row, i > 0 && styles.rowBorder]}>
-                <Ionicons name="key-outline" size={20} color={k.active ? colors.navy : colors.muted} />
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.rowTitle}>{k.clientName}</Text>
-                  <Text style={styles.rowSub}>
-                    {k.keyPrefix}… · dipakai {timeAgo(k.lastUsedAt)}
-                  </Text>
-                </View>
-                <Pill color={k.active ? colors.successInk : colors.muted} bg={k.active ? colors.successSoft : colors.sand}>
-                  {k.active ? 'Aktif' : 'Dicabut'}
-                </Pill>
-              </View>
-            ))
-          )}
-        </View>
       </ScrollView>
     </SafeAreaView>
   );
