@@ -10,6 +10,8 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "id.stei.kiwi.thehistoryofid",
+      "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#7A1F2B",
         "foregroundImage": "./assets/android-icon-foreground.png",
