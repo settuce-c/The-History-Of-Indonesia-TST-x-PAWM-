@@ -108,6 +108,14 @@ export default function SapaNusantaraScreen() {
             </View>
           ) : null}
 
+          {/* Alasan kota ini dipilih (dari kartu dashboard), hanya untuk kota awal, bukan hasil pencarian */}
+          {params.reason && String(params.code) === String(data.city?.code) ? (
+            <View style={styles.reasonBox}>
+              <Ionicons name="location-outline" size={18} color={colors.goldInk} />
+              <Text style={styles.reasonText}>{String(params.reason)}</Text>
+            </View>
+          ) : null}
+
           {data.language?.isApproximate ? (
             <Text style={styles.note}>Data asli bahasa ini belum ada di LingoGo; frasa memakai bahasa terdekat.</Text>
           ) : null}
@@ -156,6 +164,8 @@ const styles = StyleSheet.create({
   langChip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: colors.sand },
   langChipActive: { backgroundColor: colors.navy },
   langChipText: { ...font.bold, fontSize: 13, color: colors.text },
+  reasonBox: { flexDirection: 'row', gap: 10, alignItems: 'flex-start', padding: 14, borderRadius: radius.md, backgroundColor: colors.goldSoft },
+  reasonText: { flex: 1, ...font.medium, fontSize: 14, lineHeight: 21, color: colors.body },
   note: { ...font.medium, fontSize: 12, color: colors.goldInk, backgroundColor: colors.goldSoft, padding: 10, borderRadius: radius.sm, overflow: 'hidden' },
   catTitle: { ...font.extrabold, fontSize: 16, color: colors.text },
   phrase: { padding: 14, borderRadius: radius.md, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, gap: 2 },
