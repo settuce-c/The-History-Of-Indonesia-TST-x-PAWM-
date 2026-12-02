@@ -22,6 +22,8 @@ const { createEdvantaClient, createEdvantaService } = require('./integrations/ed
 const { createLingogoClient, createLingogoService } = require('./integrations/lingogo');
 const { createAiQuizService } = require('./assessment/aiQuiz');
 const { createPlacementService } = require('./progress/placement');
+const { createReportingService } = require('./reporting/service');
+const { reportingRoutes } = require('./reporting/routes');
 const { mountDocs } = require('./docs');
 const mwLib = require('./shared/middleware');
 
@@ -54,7 +56,8 @@ function createServices(db, deps = {}) {
     now: deps.now,
     logger: deps.logger,
   });
-  return { identity, curriculum, knowledge, assessment, progress, placement, aiQuiz, wiki, edvanta, lingogo };
+  const reporting = createReportingService(db, { curriculum, progress, placement });
+  return { identity, curriculum, knowledge, assessment, progress, placement, aiQuiz, wiki, edvanta, lingogo, reporting };
 }
 
 function createApp(db, deps = {}) {
@@ -92,6 +95,7 @@ function createApp(db, deps = {}) {
   app.use('/api', knowledgeRoutes(services, mw));
   app.use('/api', lingogoRoutes(services, mw));
   app.use('/api', edvantaRoutes(services, mw));
+  app.use('/api', reportingRoutes(services, mw));
   app.use('/api', publicRoutes(services, mw));
 
   app.use(mwLib.notFoundHandler);

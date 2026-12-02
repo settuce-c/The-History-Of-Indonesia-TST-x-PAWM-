@@ -24,9 +24,9 @@ export function setUnauthorizedHandler(fn) {
   onUnauthorized = fn;
 }
 
-async function request(path, { method = 'GET', body } = {}) {
+async function request(path, { method = 'GET', body, timeoutMs = 15000 } = {}) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 15000);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   let res;
   try {
     res = await fetch(`${API_URL}${path}`, {
@@ -95,6 +95,19 @@ export const Api = {
   lingogoCities: (q) => request(`/lingogo/cities?q=${encodeURIComponent(q)}`),
   lingogoPhrasebook: (code, lang) =>
     request(`/lingogo/cities/${encodeURIComponent(code)}/phrasebook${lang ? `?lang=${encodeURIComponent(lang)}` : ''}`),
+  // ---- Panel admin (hanya role admin) ----
+  adminOverview: () => request('/admin/overview'),
+  adminCurriculum: () => request('/admin/curriculum'),
+  adminStudents: () => request('/admin/students'),
+  adminStudent: (id) => request(`/admin/students/${id}`),
+  adminChapterResults: (id) => request(`/admin/chapters/${id}/results`),
+  adminQuestions: (chapterId) => request(`/admin/chapters/${chapterId}/questions`), // termasuk kunci jawaban & draf
+  // Gemini bisa butuh ~25 detik, jadi batas waktunya lebih panjang dari request biasa.
+  adminGenerateQuiz: (chapterId, count) =>
+    request(`/admin/chapters/${chapterId}/generate-quiz`, { method: 'POST', body: { count }, timeoutMs: 60000 }),
+  adminApproveQuestion: (id) => request(`/admin/questions/${id}/approve`, { method: 'POST' }),
+  adminDeleteQuestion: (id) => request(`/admin/questions/${id}`, { method: 'DELETE' }),
+  adminApiKeys: () => request('/admin/api-keys'),
   // Kelas Edvanta: katalog kelas dari Edvanta (API mitra), lewat backend kita di STB
   edvantaClasses: ({ chapterId, q } = {}) => {
     const params = new URLSearchParams();

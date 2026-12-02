@@ -44,7 +44,7 @@ export default function ProfileScreen() {
   }
 
   function confirmSignOut() {
-    Alert.alert('Keluar dari akun?', 'Progresmu tetap tersimpan di server.', [
+    Alert.alert('Keluar dari akun?', user?.role === 'admin' ? 'Kamu bisa masuk lagi kapan saja.' : 'Progresmu tetap tersimpan di server.', [
       { text: 'Batal', style: 'cancel' },
       { text: 'Keluar', style: 'destructive', onPress: signOut },
     ]);
@@ -63,7 +63,8 @@ export default function ProfileScreen() {
       ]
     );
   }
-  const s = progress?.summary;
+  const isAdmin = user?.role === 'admin';
+  const s = isAdmin ? null : progress?.summary; // admin tidak belajar, jadi statistik belajar disembunyikan
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.bg }}>
@@ -119,24 +120,29 @@ export default function ProfileScreen() {
             <Button title="Simpan perubahan" onPress={save} loading={saving} disabled={!changed || name.trim().length < 2} />
           </View>
 
-          <SectionTitle>Belajar</SectionTitle>
-          <View style={[styles.card, { gap: 4, paddingVertical: space.sm }]}>
-            <MenuRow
-              icon="flash-outline"
-              title={placement?.taken ? 'Ulangi tes awal' : 'Ikuti tes awal'}
-              sub={placement?.taken ? 'Hitung ulang era yang sudah kamu kuasai' : 'Lewati era yang sudah kamu kuasai'}
-              onPress={retakePlacement}
-            />
-            {placement?.taken && (
-              <MenuRow icon="ribbon-outline" title="Lihat hasil tes awal" sub="Era yang dikuasai dan era mulai" onPress={() => router.push('/placement-result')} />
-            )}
-            <MenuRow icon="information-circle-outline" title="Cara kerja belajar" sub="Alur era, kuis, tes awal, dan tes lompat" onPress={() => router.push('/how-it-works')} />
-          </View>
+          {!isAdmin && (
+            <>
+              <SectionTitle>Belajar</SectionTitle>
+              <View style={[styles.card, { gap: 4, paddingVertical: space.sm }]}>
+                <MenuRow
+                  icon="flash-outline"
+                  title={placement?.taken ? 'Ulangi tes awal' : 'Ikuti tes awal'}
+                  sub={placement?.taken ? 'Hitung ulang era yang sudah kamu kuasai' : 'Lewati era yang sudah kamu kuasai'}
+                  onPress={retakePlacement}
+                />
+                {placement?.taken && (
+                  <MenuRow icon="ribbon-outline" title="Lihat hasil tes awal" sub="Era yang dikuasai dan era mulai" onPress={() => router.push('/placement-result')} />
+                )}
+                <MenuRow icon="information-circle-outline" title="Cara kerja belajar" sub="Alur era, kuis, tes awal, dan tes lompat" onPress={() => router.push('/how-it-works')} />
+              </View>
+            </>
+          )}
 
           <SectionTitle>Tentang aplikasi</SectionTitle>
           <View style={[styles.card, { gap: 12 }]}>
             <Row icon="school-outline" title="The History of Indonesia" sub="II3160 TST × II3140 PAWM" />
             <Row icon="server-outline" title="Server API" sub={API_URL} />
+            {isAdmin && <Row icon="document-text-outline" title="Dokumentasi API (Swagger)" sub={`${API_URL}/docs`} />}
           </View>
 
           <Button title="Keluar" icon="log-out-outline" variant="danger" onPress={confirmSignOut} style={{ marginTop: space.xl }} />

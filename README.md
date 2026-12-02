@@ -37,6 +37,7 @@ Service menegakkan aturan belajar di server:
 | Learning Progress | `core-service/src/progress` | Status tonton, kelulusan bab, pembukaan era, lencana, tes awal & tes lompat (`skipped`) |
 | Identity & Access | `core-service/src/identity` | Akun, JWT, role, API key kelompok lain |
 | Open Host Service | `core-service/src/public` | API publik stabil untuk kelompok lain |
+| Reporting (panel admin) | `core-service/src/reporting` | Read model untuk admin: dasbor, materi + jumlah soal, siswa + progres, hasil kuis per bab (hanya membaca data context lain) |
 | Integrasi eksternal | `core-service/src/integrations` | Klien Gemini API, Wikipedia, Edvanta & LingoGo (API mitra) — diinjeksi, mudah dipalsukan di test |
 
 **Stack:** Node.js 22 LTS, Express 5, SQLite (better-sqlite3), zod (validasi), bcrypt, JWT, Swagger UI, Jest + supertest, Nginx, Cloudflare Tunnel, Docker Compose di STB Armbian arm64.
@@ -109,6 +110,11 @@ Base URL: `https://kiwi.stei.site/api`
 
 | Method | Path | Keterangan |
 |---|---|---|
+| GET | `/admin/overview` | Dasbor: jumlah siswa, soal aktif/draf/AI, percobaan kuis, siswa aktif 7 hari, aktivitas terbaru |
+| GET | `/admin/curriculum` | Era & bab + jumlah soal aktif/draf + siswa yang mengerjakan/menuntaskan |
+| GET | `/admin/students` | Semua siswa + ringkasan progres |
+| GET | `/admin/students/:id` | Progres lengkap satu siswa, hasil tes awal, riwayat kuis |
+| GET | `/admin/chapters/:id/results` | Info bab + siswa yang mengerjakan bab + statistik |
 | GET / POST | `/admin/eras` | Daftar / buat era |
 | PUT / DELETE | `/admin/eras/:id` | Ubah / hapus era |
 | POST | `/admin/chapters` | Buat bab |

@@ -45,6 +45,13 @@ flowchart TD
 | Kuis | `src/app/quiz/[id].js` | `GET /chapters/:id/quiz`, `POST /chapters/:id/quiz/submit` |
 | Progres | `src/app/(tabs)/progress.js` | `GET /me/progress` |
 | Profil (avatar bawaan) | `src/app/(tabs)/profile.js` | `GET /me`, `PUT /me`, `GET /me/placement` |
+| **Admin** › Dasbor | `src/components/admin/AdminDashboard.js` (tab pertama bila role admin) | `GET /admin/overview`, `GET /admin/api-keys`, `GET /lingogo/featured`, `GET /edvanta/classes` |
+| **Admin** › Materi | `src/app/(tabs)/materi.js` | `GET /admin/curriculum` |
+| **Admin** › Detail bab (soal + kunci, generate AI, setujui/hapus, hasil siswa) | `src/app/admin/chapter/[id].js` | `GET /admin/chapters/:id/results`, `GET /admin/chapters/:id/questions`, `POST /admin/chapters/:id/generate-quiz`, `POST /admin/questions/:id/approve`, `DELETE /admin/questions/:id` |
+| **Admin** › Siswa | `src/app/(tabs)/siswa.js` | `GET /admin/students` |
+| **Admin** › Detail siswa | `src/app/admin/student/[id].js` | `GET /admin/students/:id` |
+
+- **Peran:** akun admin melihat tab **Dasbor · Materi · Siswa · Profil**; siswa melihat **Beranda · Jelajah · Progres · Profil**. Layar belajar (bab, kuis, tes awal, tes lompat) hanya untuk siswa, layar `admin/*` hanya untuk admin (`Stack.Protected` di `src/app/_layout.js`). Data mitra (Sapa Nusantara, Kelas Edvanta) tersedia untuk keduanya.
 
 - Avatar: 8 avatar bawaan berupa ikon lokal (`src/lib/avatars.js`); server hanya menyimpan `avatarId`. Belum memilih = inisial nama.
 - Status bab `skipped` (dilewati lewat tes) ditampilkan dengan ikon lompat; tidak memberi lencana.

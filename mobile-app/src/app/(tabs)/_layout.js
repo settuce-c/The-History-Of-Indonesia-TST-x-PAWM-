@@ -9,9 +9,13 @@ const icon =
   ({ color, focused }) => <Ionicons name={focused ? name : `${name}-outline`} size={24} color={color} />;
 
 export default function TabLayout() {
-  const { onboarding } = useSession();
-  // Akun yang baru didaftarkan wajib melewati onboarding dulu.
-  if (onboarding) return <Redirect href="/onboarding" />;
+  const { onboarding, user } = useSession();
+  const isAdmin = user?.role === 'admin';
+  // Akun yang baru didaftarkan wajib melewati onboarding dulu (hanya siswa; admin tidak mendaftar).
+  if (onboarding && !isAdmin) return <Redirect href="/onboarding" />;
+  // Tab yang tidak berlaku untuk peran ini disembunyikan (href: null).
+  const studentOnly = isAdmin ? { href: null } : {};
+  const adminOnly = isAdmin ? {} : { href: null };
   return (
     <Tabs
       screenOptions={{
@@ -23,9 +27,13 @@ export default function TabLayout() {
         sceneStyle: { backgroundColor: colors.bg },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: 'Beranda', tabBarIcon: icon('home') }} />
-      <Tabs.Screen name="explore" options={{ title: 'Jelajah', tabBarIcon: icon('compass') }} />
-      <Tabs.Screen name="progress" options={{ title: 'Progres', tabBarIcon: icon('stats-chart') }} />
+      <Tabs.Screen name="index" options={{ title: isAdmin ? 'Dasbor' : 'Beranda', tabBarIcon: icon(isAdmin ? 'grid' : 'home') }} />
+      {/* Siswa */}
+      <Tabs.Screen name="explore" options={{ title: 'Jelajah', tabBarIcon: icon('compass'), ...studentOnly }} />
+      <Tabs.Screen name="progress" options={{ title: 'Progres', tabBarIcon: icon('stats-chart'), ...studentOnly }} />
+      {/* Admin */}
+      <Tabs.Screen name="materi" options={{ title: 'Materi', tabBarIcon: icon('library'), ...adminOnly }} />
+      <Tabs.Screen name="siswa" options={{ title: 'Siswa', tabBarIcon: icon('people'), ...adminOnly }} />
       <Tabs.Screen name="profile" options={{ title: 'Profil', tabBarIcon: icon('person') }} />
     </Tabs>
   );

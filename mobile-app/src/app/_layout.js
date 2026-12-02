@@ -42,14 +42,28 @@ function Splash() {
  * setiap layar menggambar header-nya sendiri sesuai desain.
  */
 function RootNavigator() {
-  const { isLoading, token } = useSession();
+  const { isLoading, token, user } = useSession();
   if (isLoading) return <Splash />;
   const signedIn = Boolean(token);
+  const isAdmin = user?.role === 'admin';
 
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
+      {/* Bersama (siswa & admin): tab utama + data dari API kelompok mitra */}
       <Stack.Protected guard={signedIn} redirectTo="/login">
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="sapa-nusantara" />
+        <Stack.Screen name="kelas-edvanta" />
+      </Stack.Protected>
+
+      {/* Panel admin: hanya role admin */}
+      <Stack.Protected guard={signedIn && isAdmin} redirectTo="/(tabs)">
+        <Stack.Screen name="admin/chapter/[id]" />
+        <Stack.Screen name="admin/student/[id]" />
+      </Stack.Protected>
+
+      {/* Layar belajar: hanya siswa */}
+      <Stack.Protected guard={signedIn && !isAdmin} redirectTo="/(tabs)">
         <Stack.Screen name="era/[id]" />
         <Stack.Screen name="chapter/[id]" options={{ contentStyle: { backgroundColor: colors.card } }} />
         <Stack.Screen name="quiz/[id]" options={{ gestureEnabled: false }} />
@@ -58,8 +72,6 @@ function RootNavigator() {
         <Stack.Screen name="placement-result" options={{ gestureEnabled: false }} />
         <Stack.Screen name="test-out/[id]" options={{ gestureEnabled: false }} />
         <Stack.Screen name="how-it-works" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="sapa-nusantara" />
-        <Stack.Screen name="kelas-edvanta" />
       </Stack.Protected>
 
       <Stack.Protected guard={!signedIn} redirectTo="/(tabs)">

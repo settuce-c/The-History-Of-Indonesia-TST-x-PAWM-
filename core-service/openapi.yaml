@@ -573,6 +573,55 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
 
+  /admin/overview:
+    get:
+      tags: [Admin]
+      summary: Dasbor admin — jumlah siswa, soal (aktif/draf/AI), percobaan kuis, siswa aktif 7 hari, aktivitas terbaru
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: OK }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /admin/curriculum:
+    get:
+      tags: [Admin]
+      summary: Semua era & bab + jumlah soal aktif/draf + jumlah siswa yang mengerjakan/menuntaskan tiap bab
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: OK }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /admin/students:
+    get:
+      tags: [Admin]
+      summary: Semua siswa (role student) + ringkasan progres, jumlah percobaan, terakhir aktif
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: OK }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /admin/students/{id}:
+    get:
+      tags: [Admin]
+      summary: Progres lengkap satu siswa (per era & bab), hasil tes awal, 20 percobaan kuis terakhir
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '200': { description: OK }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /admin/chapters/{id}/results:
+    get:
+      tags: [Admin]
+      summary: Hasil kuis satu bab — siswa yang menonton/mengerjakan/melewati + statistik (lulus, rata-rata nilai terbaik)
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '200': { description: OK }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
   /admin/eras:
     get:
       tags: [Admin]

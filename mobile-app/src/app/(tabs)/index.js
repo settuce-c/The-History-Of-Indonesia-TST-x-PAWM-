@@ -11,6 +11,7 @@ import { Button, ErrorView, Loading, ProgressBar, SectionTitle } from '../../com
 import { Kawung } from '../../components/Ornament';
 import { EdvantaCard } from '../../components/EdvantaCard';
 import { LingogoCard } from '../../components/LingogoCard';
+import { AdminDashboard } from '../../components/admin/AdminDashboard';
 import { colors, font, radius, space } from '../../lib/theme';
 
 function greeting() {
@@ -38,7 +39,13 @@ const ERA_CHIP = {
   locked: { bg: colors.sand, label: 'TERKUNCI', labelColor: colors.muted, title: colors.muted },
 };
 
-export default function HomeScreen() {
+/** Tab pertama: dasbor admin untuk role admin, beranda belajar untuk siswa. */
+export default function HomeTab() {
+  const { user } = useSession();
+  return user?.role === 'admin' ? <AdminDashboard /> : <StudentHome />;
+}
+
+function StudentHome() {
   const router = useRouter();
   const { user } = useSession();
   const { data, error, loading, refreshing, refresh, reload } = useFetch(() => Api.progress());
