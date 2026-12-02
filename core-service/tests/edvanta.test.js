@@ -102,6 +102,75 @@ describe('Integrasi Edvanta: rekomendasi kelas di halaman bab', () => {
   });
 });
 
+describe('Integrasi Edvanta: katalog GET /api/edvanta/classes', () => {
+  const calls = [];
+  let clock = Date.parse('2026-12-02T00:00:00Z');
+  let handler;
+  const ctx = createTestContext({
+    edvanta: { baseUrl: 'https://edvanta.test/api', apiKey: 'kunci-uji-edvanta', cacheMinutes: 30 },
+    now: () => clock,
+    fetch: async (url, init) => {
+      calls.push({ url: String(url), init });
+      return handler(new URL(String(url)), init);
+    },
+  });
+  const pageOf = (items, totalItems) =>
+    jsonRes(200, { page: 1, perPage: 30, totalItems: totalItems ?? items.length, totalPages: 1, items });
+  let auth;
+
+  beforeAll(async () => {
+    auth = { Authorization: `Bearer ${await ctx.newStudent()}` };
+  });
+  beforeEach(() => {
+    calls.length = 0;
+    clock += 60 * 60 * 1000;
+  });
+
+  test('dengan chapterId: semua kelas (maks. 30) + kelas terkait topik bab', async () => {
+    handler = (url) =>
+      url.searchParams.get('filter')
+        ? pageOf([classItem(1, { title: 'Jejak Kerajaan Kutai' })])
+        : pageOf([classItem(1), classItem(2), classItem(3)], 42);
+    const res = await ctx.api().get('/api/edvanta/classes?chapterId=1').set(auth).expect(200);
+
+    expect(res.body).toMatchObject({ available: true, totalItems: 42, query: null, source: { name: 'Edvanta' } });
+    expect(res.body.chapter).toMatchObject({ id: 1 });
+    expect(res.body.classes).toHaveLength(3);
+    expect(res.body.related.map((c) => c.title)).toEqual(['Jejak Kerajaan Kutai']);
+    const all = calls.find((c) => !new URL(c.url).searchParams.get('filter'));
+    expect(new URL(all.url).searchParams.get('perPage')).toBe('30');
+  });
+
+  test('pencarian q: hanya hasil cari, tanpa daftar terkait', async () => {
+    handler = () => pageOf([classItem(7, { title: 'Kelas Python' })]);
+    const res = await ctx.api().get("/api/edvanta/classes?q=python'").set(auth).expect(200);
+
+    expect(res.body).toMatchObject({ query: 'python', related: [], totalItems: 1 });
+    expect(calls).toHaveLength(1);
+    expect(new URL(calls[0].url).searchParams.get('filter')).toBe(
+      "title~'python' || description~'python' || category~'python'"
+    );
+  });
+
+  test('tanpa chapterId: semua kelas saja', async () => {
+    handler = () => pageOf([classItem(8)]);
+    const res = await ctx.api().get('/api/edvanta/classes').set(auth).expect(200);
+    expect(res.body).toMatchObject({ chapter: null, related: [], totalItems: 1 });
+  });
+
+  test('Edvanta mati: tetap 200 dengan available=false', async () => {
+    handler = () => jsonRes(530, {});
+    const res = await ctx.api().get('/api/edvanta/classes?q=apa%20saja').set(auth).expect(200);
+    expect(res.body).toMatchObject({ available: false, classes: [], related: [], totalItems: 0 });
+  });
+
+  test('bab di era terkunci -> 403; q terlalu pendek -> 400', async () => {
+    const locked = ctx.chapterIdsOfEra(2)[0];
+    await ctx.api().get(`/api/edvanta/classes?chapterId=${locked}`).set(auth).expect(403);
+    await ctx.api().get('/api/edvanta/classes?q=a').set(auth).expect(400);
+  });
+});
+
 describe('Integrasi Edvanta: tanpa key', () => {
   const ctx = createTestContext(); // bawaan helper: Edvanta tidak dikonfigurasi
 

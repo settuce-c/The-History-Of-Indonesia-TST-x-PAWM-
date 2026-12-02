@@ -39,8 +39,8 @@ const toClass = (r) => ({
 function createEdvantaClient({ baseUrl, apiKey, timeoutMs, fetch: fetchImpl = globalThis.fetch }) {
   const configured = Boolean(baseUrl && apiKey);
 
-  /** GET /classes. Melempar Error bila jaringan/HTTP gagal (ditangani oleh service). */
-  async function listClasses({ filter, perPage }) {
+  /** GET /classes -> { items, totalItems }. Melempar Error bila jaringan/HTTP gagal (ditangani oleh service). */
+  async function listPage({ filter, perPage }) {
     const params = new URLSearchParams({ perPage: String(perPage), sort: '-created' });
     if (filter) params.set('filter', filter);
     const controller = new AbortController();
@@ -52,13 +52,16 @@ function createEdvantaClient({ baseUrl, apiKey, timeoutMs, fetch: fetchImpl = gl
       });
       if (!res.ok) throw new Error(`Edvanta HTTP ${res.status}`);
       const body = await res.json();
-      return Array.isArray(body?.items) ? body.items.map(toClass) : [];
+      const items = Array.isArray(body?.items) ? body.items.map(toClass) : [];
+      return { items, totalItems: Number.isInteger(body?.totalItems) ? body.totalItems : items.length };
     } finally {
       clearTimeout(timer);
     }
   }
 
-  return { configured, listClasses };
+  const listClasses = async (opts) => (await listPage(opts)).items;
+
+  return { configured, listPage, listClasses };
 }
 
 /**
@@ -88,7 +91,7 @@ function createEdvantaService(client, { cacheMinutes = 30, now = () => Date.now(
     const empty = { source: SOURCE, available: false, match: null, classes: [] };
     if (!client.configured) return empty;
 
-    const keywords = [...new Set((chapter.topicTags || []).map(cleanKeyword).filter((k) => k.length >= 3))].slice(0, 5);
+    const keywords = topicKeywords(chapter);
 
     const value = await cached(`chapter:${chapter.id}:${limit}`, async () => {
       if (keywords.length) {
@@ -102,7 +105,42 @@ function createEdvantaService(client, { cacheMinutes = 30, now = () => Date.now(
     return value ? { source: SOURCE, available: true, ...value } : empty;
   }
 
-  return { relatedClasses };
+  /**
+   * Katalog lengkap untuk halaman "Kelas Edvanta" dan kartu ringkas di dashboard.
+   *   related    -> kelas yang cocok dengan topik bab (kosong bila tidak ada bab / sedang mencari)
+   *   classes    -> semua kelas Edvanta terbaru (atau hasil pencarian q), maks. CATALOG_LIMIT
+   *   totalItems -> jumlah seluruh kelas di Edvanta (atau hasil pencarian)
+   */
+  async function catalog({ chapter = null, q = '' } = {}) {
+    const query = cleanKeyword(q);
+    const base = {
+      source: SOURCE,
+      chapter: chapter ? { id: chapter.id, title: chapter.title } : null,
+      query: query || null,
+    };
+    const empty = { ...base, available: false, related: [], classes: [], totalItems: 0 };
+    if (!client.configured) return empty;
+
+    const keywords = chapter && !query ? topicKeywords(chapter) : [];
+    const value = await cached(`catalog:${chapter?.id ?? '-'}:${query.toLowerCase()}`, async () => {
+      const all = await client.listPage({ filter: query ? buildTopicFilter([query]) : '', perPage: CATALOG_LIMIT });
+      const related = keywords.length
+        ? await client.listClasses({ filter: buildTopicFilter(keywords), perPage: CATALOG_LIMIT })
+        : [];
+      return { related, classes: all.items, totalItems: all.totalItems };
+    });
+
+    return value ? { ...base, available: true, ...value } : empty;
+  }
+
+  return { relatedClasses, catalog };
 }
+
+/** Kata kunci topik bab (dari topicTags) untuk mencari kelas yang relevan. */
+const topicKeywords = (chapter) =>
+  [...new Set((chapter?.topicTags || []).map(cleanKeyword).filter((k) => k.length >= 3))].slice(0, 5);
+
+/** Jumlah kelas yang diambil untuk halaman lengkap (setara 30 frasa di Sapa Nusantara). */
+const CATALOG_LIMIT = 30;
 
 module.exports = { createEdvantaClient, createEdvantaService, buildTopicFilter, cleanKeyword, SOURCE };

@@ -15,6 +15,7 @@ const { progressRoutes } = require('./progress/routes');
 const { knowledgeRoutes } = require('./knowledge/routes');
 const { publicRoutes } = require('./public/routes');
 const { lingogoRoutes } = require('./knowledge/lingogoRoutes');
+const { edvantaRoutes } = require('./curriculum/edvantaRoutes');
 const { createGeminiClient } = require('./integrations/gemini');
 const { createWikipediaClient, createWikiService } = require('./integrations/wikipedia');
 const { createEdvantaClient, createEdvantaService } = require('./integrations/edvanta');
@@ -90,6 +91,7 @@ function createApp(db, deps = {}) {
   app.use('/api', progressRoutes(services, mw));
   app.use('/api', knowledgeRoutes(services, mw));
   app.use('/api', lingogoRoutes(services, mw));
+  app.use('/api', edvantaRoutes(services, mw));
   app.use('/api', publicRoutes(services, mw));
 
   app.use(mwLib.notFoundHandler);

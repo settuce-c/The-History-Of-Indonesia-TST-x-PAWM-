@@ -95,4 +95,12 @@ export const Api = {
   lingogoCities: (q) => request(`/lingogo/cities?q=${encodeURIComponent(q)}`),
   lingogoPhrasebook: (code, lang) =>
     request(`/lingogo/cities/${encodeURIComponent(code)}/phrasebook${lang ? `?lang=${encodeURIComponent(lang)}` : ''}`),
+  // Kelas Edvanta: katalog kelas dari Edvanta (API mitra), lewat backend kita di STB
+  edvantaClasses: ({ chapterId, q } = {}) => {
+    const params = new URLSearchParams();
+    if (chapterId != null) params.set('chapterId', String(chapterId));
+    if (q) params.set('q', q);
+    const qs = params.toString();
+    return request(`/edvanta/classes${qs ? `?${qs}` : ''}`);
+  },
 };

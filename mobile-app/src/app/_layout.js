@@ -59,6 +59,7 @@ function RootNavigator() {
         <Stack.Screen name="test-out/[id]" options={{ gestureEnabled: false }} />
         <Stack.Screen name="how-it-works" options={{ presentation: 'modal' }} />
         <Stack.Screen name="sapa-nusantara" />
+        <Stack.Screen name="kelas-edvanta" />
       </Stack.Protected>
 
       <Stack.Protected guard={!signedIn} redirectTo="/(tabs)">

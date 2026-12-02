@@ -214,6 +214,24 @@ components:
               description: { type: string }
               category: { type: string, nullable: true }
               lessonCount: { type: integer, nullable: true }
+    EdvantaClass:
+      type: object
+      properties:
+        id: { type: string }
+        title: { type: string }
+        description: { type: string }
+        category: { type: string, nullable: true }
+        lessonCount: { type: integer, nullable: true }
+    EdvantaCatalog:
+      type: object
+      properties:
+        source: { type: object, properties: { name: { type: string, example: Edvanta }, url: { type: string } } }
+        available: { type: boolean, description: false jika Edvanta belum dikonfigurasi atau tidak bisa dihubungi }
+        chapter: { type: object, nullable: true, properties: { id: { type: integer }, title: { type: string } } }
+        query: { type: string, nullable: true }
+        related: { type: array, description: Kelas yang cocok dengan topik bab, items: { $ref: '#/components/schemas/EdvantaClass' } }
+        classes: { type: array, description: Kelas terbaru atau hasil pencarian (maks. 30), items: { $ref: '#/components/schemas/EdvantaClass' } }
+        totalItems: { type: integer, description: Jumlah seluruh kelas di Edvanta (atau hasil pencarian) }
     StudentQuestion:
       type: object
       description: Soal TANPA kunci jawaban
@@ -422,6 +440,24 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+  /edvanta/classes:
+    get:
+      tags: [Learning]
+      summary: Kelas Edvanta — katalog kelas dari Edvanta (API kelompok mitra)
+      description: |
+        Backend memanggil `GET /classes` milik Edvanta (classroom-service) dengan X-API-Key dari Edvanta.
+        `classes` = kelas terbaru (maks. 30) atau hasil pencarian `q` (judul/deskripsi/kategori);
+        `related` = kelas yang cocok dengan topik bab `chapterId` (kosong saat mencari).
+        Hasil di-cache 30 menit. Bila Edvanta tidak bisa dihubungi, respons tetap 200 dengan `available=false`.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: chapterId, in: query, required: false, schema: { type: integer } }
+        - { name: q, in: query, required: false, description: Kata pencarian (2-60 karakter), schema: { type: string } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/EdvantaCatalog' } } } }
+        '400': { description: VALIDATION_ERROR (mis. q kurang dari 2 karakter), content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
   /lingogo/featured:
     get:
       tags: [Learning]
