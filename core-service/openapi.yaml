@@ -525,7 +525,7 @@ paths:
                     type: array
                     items: { type: object, properties: { code: { type: string }, name: { type: string }, phrases: { type: array, items: { $ref: '#/components/schemas/LingogoPhrase' } } } }
         '401': { $ref: '#/components/responses/Unauthorized' }
-        '502': { description: LingoGo tidak bisa dihubungi atau kota tidak ditemukan (LINGOGO_UNAVAILABLE) }
+        '503': { description: LingoGo tidak bisa dihubungi atau kota tidak ditemukan (LINGOGO_UNAVAILABLE) }
   /chapters/{id}/watched:
     post:
       tags: [Learning]
@@ -770,7 +770,7 @@ paths:
         Mengirim judul + ringkasan bab ke Gemini, meminta N soal (4 opsi, 1 jawaban benar, pembahasan) dalam JSON terstruktur,
         lalu memvalidasi skema, jumlah opsi, indeks jawaban, dan duplikat sebelum disimpan dengan `source=ai`, `status=draft`.
         Draf belum muncul di kuis sampai disetujui lewat `/admin/questions/{id}/approve`.
-        Error: `AI_NOT_CONFIGURED` 503, `AI_QUOTA_EXCEEDED` 429, `AI_TIMEOUT` 504, `AI_UNREACHABLE` / `AI_AUTH_FAILED` / `AI_UPSTREAM_ERROR` / `AI_INVALID_RESPONSE` 502.
+        Error: `AI_NOT_CONFIGURED` 503, `AI_QUOTA_EXCEEDED` 429, `AI_TIMEOUT` / `AI_UNREACHABLE` / `AI_AUTH_FAILED` / `AI_UPSTREAM_ERROR` / `AI_INVALID_RESPONSE` 503 (bukan 502/504 karena Cloudflare mengganti isi respons 502/504 dengan halaman errornya sendiri).
       security: [{ bearerAuth: [] }]
       parameters: [{ $ref: '#/components/parameters/Id' }]
       requestBody: { required: false, content: { application/json: { schema: { type: object, properties: { count: { type: integer, minimum: 1, maximum: 10, default: 5 } } } } } }
@@ -779,9 +779,7 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '404': { $ref: '#/components/responses/NotFound' }
         '429': { description: Kuota Gemini habis }
-        '502': { description: Gemini gagal / keluaran tidak valid }
-        '503': { description: GEMINI_API_KEY belum diisi }
-        '504': { description: Timeout }
+        '503': { description: "GEMINI_API_KEY belum diisi (AI_NOT_CONFIGURED), Gemini gagal / timeout / keluaran tidak valid (AI_*)" }
   /admin/questions/{id}/approve:
     post:
       tags: [Admin]
@@ -800,7 +798,7 @@ paths:
         '200': { description: "{ chapterId, wikiTitle, draftSummary, sourceUrl, source, note }" }
         '400': { $ref: '#/components/responses/BadRequest' }
         '404': { $ref: '#/components/responses/NotFound' }
-        '502': { description: Artikel tidak ditemukan / Wikipedia tidak bisa diakses (WIKI_UNAVAILABLE) }
+        '503': { description: Artikel tidak ditemukan / Wikipedia tidak bisa diakses (WIKI_UNAVAILABLE) }
   /admin/api-keys:
     get:
       tags: [Admin]

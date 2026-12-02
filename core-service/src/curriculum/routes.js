@@ -89,7 +89,7 @@ function curriculumRoutes({ curriculum, progress, knowledge, assessment, wiki, e
       throw errors.badRequest('Isi wikiTitle di body atau set wikiTitle pada bab terlebih dahulu', 'WIKI_TITLE_REQUIRED');
     }
     const summary = await wiki.getSummary(title, { force: true });
-    if (!summary) throw new AppError(502, 'WIKI_UNAVAILABLE', `Artikel Wikipedia "${title}" tidak ditemukan atau Wikipedia sedang tidak bisa diakses.`);
+    if (!summary) throw new AppError(503, 'WIKI_UNAVAILABLE', `Artikel Wikipedia "${title}" tidak ditemukan atau Wikipedia sedang tidak bisa diakses.`);
     res.json({
       chapterId: chapter.id,
       wikiTitle: title,

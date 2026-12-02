@@ -82,7 +82,7 @@ function createAiQuizService({ gemini, assessment }) {
     });
 
     const list = Array.isArray(raw) ? raw : Array.isArray(raw?.questions) ? raw.questions : null;
-    if (!list) throw new AppError(502, 'AI_INVALID_RESPONSE', 'Format jawaban Gemini tidak sesuai (bukan daftar soal).');
+    if (!list) throw new AppError(503, 'AI_INVALID_RESPONSE', 'Format jawaban Gemini tidak sesuai (bukan daftar soal).');
 
     const seen = new Set(existing.map(norm));
     const valid = [];
@@ -101,7 +101,7 @@ function createAiQuizService({ gemini, assessment }) {
 
     if (valid.length === 0) {
       throw new AppError(
-        502,
+        503,
         'AI_INVALID_RESPONSE',
         'Tidak ada soal valid dari Gemini (skema/jumlah opsi/indeks jawaban salah atau duplikat). Coba lagi.'
       );

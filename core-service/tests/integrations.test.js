@@ -86,18 +86,18 @@ describe('Generator kuis Gemini (admin)', () => {
     expect(res.body.rejected).toHaveLength(4);
   });
 
-  test('semua soal tidak valid / JSON rusak -> 502 AI_INVALID_RESPONSE', async () => {
+  test('semua soal tidak valid / JSON rusak -> 503 AI_INVALID_RESPONSE', async () => {
     const auth = await adminAuth();
     handler = () => geminiReply([{ question: 'x' }]);
-    const a = await ctx.api().post(`/api/admin/chapters/${chapterId}/generate-quiz`).set(auth).send({}).expect(502);
+    const a = await ctx.api().post(`/api/admin/chapters/${chapterId}/generate-quiz`).set(auth).send({}).expect(503);
     expect(a.body.error.code).toBe('AI_INVALID_RESPONSE');
 
     handler = () => jsonRes(200, { candidates: [{ content: { parts: [{ text: '{bukan json' }] } }] });
-    const b = await ctx.api().post(`/api/admin/chapters/${chapterId}/generate-quiz`).set(auth).send({}).expect(502);
+    const b = await ctx.api().post(`/api/admin/chapters/${chapterId}/generate-quiz`).set(auth).send({}).expect(503);
     expect(b.body.error.code).toBe('AI_INVALID_RESPONSE');
   });
 
-  test('kuota habis -> 429 AI_QUOTA_EXCEEDED; timeout -> 504; jaringan -> 502; kuis biasa tetap jalan', async () => {
+  test('kuota habis -> 429 AI_QUOTA_EXCEEDED; timeout, jaringan, key ditolak, model tidak ada -> 503; kuis biasa tetap jalan', async () => {
     const auth = await adminAuth();
     handler = () => jsonRes(429, { error: { message: 'quota' } });
     expect((await ctx.api().post(`/api/admin/chapters/${chapterId}/generate-quiz`).set(auth).send({}).expect(429)).body.error.code).toBe('AI_QUOTA_EXCEEDED');
@@ -107,15 +107,21 @@ describe('Generator kuis Gemini (admin)', () => {
       e.name = 'AbortError';
       throw e;
     };
-    expect((await ctx.api().post(`/api/admin/chapters/${chapterId}/generate-quiz`).set(auth).send({}).expect(504)).body.error.code).toBe('AI_TIMEOUT');
+    expect((await ctx.api().post(`/api/admin/chapters/${chapterId}/generate-quiz`).set(auth).send({}).expect(503)).body.error.code).toBe('AI_TIMEOUT');
 
     handler = () => {
       throw new Error('ENOTFOUND');
     };
-    expect((await ctx.api().post(`/api/admin/chapters/${chapterId}/generate-quiz`).set(auth).send({}).expect(502)).body.error.code).toBe('AI_UNREACHABLE');
+    expect((await ctx.api().post(`/api/admin/chapters/${chapterId}/generate-quiz`).set(auth).send({}).expect(503)).body.error.code).toBe('AI_UNREACHABLE');
 
     handler = () => jsonRes(403, { error: { message: 'API key not valid' } });
-    expect((await ctx.api().post(`/api/admin/chapters/${chapterId}/generate-quiz`).set(auth).send({}).expect(502)).body.error.code).toBe('AI_AUTH_FAILED');
+    expect((await ctx.api().post(`/api/admin/chapters/${chapterId}/generate-quiz`).set(auth).send({}).expect(503)).body.error.code).toBe('AI_AUTH_FAILED');
+
+    // Model dipensiunkan / salah ketik -> pesan jelas yang menyebut nama modelnya
+    handler = () => jsonRes(404, { error: { message: 'models/x is not found' } });
+    const gone = await ctx.api().post(`/api/admin/chapters/${chapterId}/generate-quiz`).set(auth).send({}).expect(503);
+    expect(gone.body.error.code).toBe('AI_MODEL_NOT_FOUND');
+    expect(gone.body.error.message).toContain('GEMINI_MODEL');
 
     const student = await ctx.newStudent();
     await ctx.api().get(`/api/chapters/${chapterId}/quiz`).set({ Authorization: `Bearer ${student}` }).expect(200);
@@ -263,7 +269,7 @@ describe('Integrasi Wikipedia + cache', () => {
     await ctx.api().put(`/api/admin/chapters/${id}`).set(admin).send({ wikiTitle: 'Sriwijaya' }).expect(200);
 
     handler = () => jsonRes(404, {});
-    const gone = await ctx.api().post(`/api/admin/chapters/${id}/wiki-draft`).set(admin).send({ wikiTitle: 'Tidak Ada Artikel Ini' }).expect(502);
+    const gone = await ctx.api().post(`/api/admin/chapters/${id}/wiki-draft`).set(admin).send({ wikiTitle: 'Tidak Ada Artikel Ini' }).expect(503);
     expect(gone.body.error.code).toBe('WIKI_UNAVAILABLE');
 
     const student = await ctx.newStudent();

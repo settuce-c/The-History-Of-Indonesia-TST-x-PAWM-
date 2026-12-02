@@ -38,8 +38,10 @@ module.exports = {
   // Model AI TIDAK berjalan di STB; backend hanya memanggil API Gemini lewat internet.
   gemini: {
     apiKey: process.env.GEMINI_API_KEY || '',
-    model: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
-    timeoutMs: Number(process.env.GEMINI_TIMEOUT_MS) || 25000,
+    // Alias "latest" selalu menunjuk model flash stabil terbaru, jadi tidak rusak saat model lama dipensiunkan.
+    model: process.env.GEMINI_MODEL || 'gemini-flash-latest',
+    // Model terbaru "berpikir" dulu sehingga bisa lambat; gateway Nginx menunggu endpoint ini hingga 75 detik.
+    timeoutMs: Number(process.env.GEMINI_TIMEOUT_MS) || 55000,
   },
   wikipedia: {
     baseUrl: process.env.WIKI_API_URL || 'https://id.wikipedia.org/api/rest_v1/page/summary',

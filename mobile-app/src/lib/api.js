@@ -102,9 +102,9 @@ export const Api = {
   adminStudent: (id) => request(`/admin/students/${id}`),
   adminChapterResults: (id) => request(`/admin/chapters/${id}/results`),
   adminQuestions: (chapterId) => request(`/admin/chapters/${chapterId}/questions`), // termasuk kunci jawaban & draf
-  // Gemini bisa butuh ~25 detik, jadi batas waktunya lebih panjang dari request biasa.
+  // Gemini bisa butuh hingga ~55 detik (server) + jaringan, jadi batas waktunya jauh lebih panjang dari request biasa.
   adminGenerateQuiz: (chapterId, count) =>
-    request(`/admin/chapters/${chapterId}/generate-quiz`, { method: 'POST', body: { count }, timeoutMs: 60000 }),
+    request(`/admin/chapters/${chapterId}/generate-quiz`, { method: 'POST', body: { count }, timeoutMs: 90000 }),
   adminApproveQuestion: (id) => request(`/admin/questions/${id}/approve`, { method: 'POST' }),
   adminDeleteQuestion: (id) => request(`/admin/questions/${id}`, { method: 'DELETE' }),
   adminApiKeys: () => request('/admin/api-keys'),

@@ -42,7 +42,7 @@ function lingogoRoutes({ curriculum, progress, lingogo }, mw) {
       const book = await lingogo.phrasebook(req.valid.params.code, req.valid.query.lang);
       if (!book) {
         throw new AppError(
-          502,
+          503,
           'LINGOGO_UNAVAILABLE',
           'Data bahasa daerah dari LingoGo sedang tidak tersedia atau kota tidak ditemukan. Coba lagi nanti.'
         );

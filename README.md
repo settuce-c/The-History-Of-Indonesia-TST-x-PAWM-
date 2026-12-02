@@ -153,8 +153,8 @@ Semua error memakai format yang sama:
 | 404 | `NOT_FOUND` |
 | 409 | `CONFLICT`, `PLACEMENT_ALREADY_TAKEN`, `ERA_ALREADY_DONE`, `TEST_EXPIRED` |
 | 429 | `RATE_LIMITED` (dari Nginx), `AI_QUOTA_EXCEEDED` (kuota Gemini habis) |
-| 502 / 504 | `AI_UNREACHABLE`, `AI_AUTH_FAILED`, `AI_UPSTREAM_ERROR`, `AI_INVALID_RESPONSE`, `AI_EMPTY_RESPONSE`, `WIKI_UNAVAILABLE`, `AI_TIMEOUT` |
-| 500 / 503 | `INTERNAL_ERROR`, `SERVICE_UNAVAILABLE`, `AI_NOT_CONFIGURED` |
+| 500 | `INTERNAL_ERROR` |
+| 503 | `SERVICE_UNAVAILABLE`, `AI_NOT_CONFIGURED`, `AI_UNREACHABLE`, `AI_AUTH_FAILED`, `AI_UPSTREAM_ERROR`, `AI_INVALID_RESPONSE`, `AI_EMPTY_RESPONSE`, `AI_TIMEOUT`, `WIKI_UNAVAILABLE`, `LINGOGO_UNAVAILABLE` — layanan luar gagal. Sengaja **bukan 502/504**: Cloudflare mengganti isi respons 502/504 dengan halaman errornya sendiri sehingga pesan error tidak sampai ke aplikasi. |
 
 ### 3b. Integrasi eksternal
 
@@ -164,9 +164,9 @@ Semua error memakai format yang sama:
 2. Keluaran **divalidasi** lagi di server: tepat 4 opsi, opsi tidak kembar, `answerIndex` 0–3, pembahasan ada, bukan duplikat soal yang sudah ada. Soal yang gagal dibuang dan dilaporkan di `rejected[]`. Urutan opsi diacak di server supaya kunci tidak condong ke satu posisi.
 3. Soal disimpan sebagai **draf**: kolom `source = 'ai'`, `status = 'draft'`. Draf **tidak muncul** di kuis, tes awal, tes lompat, maupun API publik sampai admin memanggil `POST /api/admin/questions/:id/approve` (supaya tidak ada soal sejarah yang salah).
 4. Soal tersimpan dipakai ulang dari database. **Gemini tidak dipanggil** ketika pengguna membuka atau mengerjakan kuis (hemat kuota, cepat).
-5. Kegagalan memberi error jelas dan **tidak mengganggu fitur lain**: `AI_NOT_CONFIGURED` 503, `AI_QUOTA_EXCEEDED` 429, `AI_TIMEOUT` 504, `AI_INVALID_RESPONSE` / `AI_UNREACHABLE` / `AI_AUTH_FAILED` 502.
+5. Kegagalan memberi error jelas dan **tidak mengganggu fitur lain**: `AI_QUOTA_EXCEEDED` 429; `AI_NOT_CONFIGURED`, `AI_TIMEOUT`, `AI_INVALID_RESPONSE`, `AI_UNREACHABLE`, `AI_AUTH_FAILED`, `AI_UPSTREAM_ERROR` 503 (pesan error tetap sampai ke aplikasi lewat Cloudflare).
 
-Variabel `.env`: `GEMINI_API_KEY` (wajib untuk fitur ini), `GEMINI_MODEL` (default `gemini-2.5-flash`), `GEMINI_TIMEOUT_MS` (default 25000).
+Variabel `.env`: `GEMINI_API_KEY` (wajib untuk fitur ini), `GEMINI_MODEL` (default `gemini-flash-latest`, alias model flash stabil terbaru; nama model versi tertentu seperti `gemini-2.5-flash` bisa dipensiunkan Google dan menghasilkan `AI_MODEL_NOT_FOUND`), `GEMINI_TIMEOUT_MS` (default 55000; Nginx menunggu endpoint `generate-quiz` hingga 75 detik, jadi jangan lebih dari 70000).
 
 **Materi dari Wikipedia.** Modul `src/integrations/wikipedia.js` memanggil `https://id.wikipedia.org/api/rest_v1/page/summary/<judul>` dengan header `User-Agent` yang jelas (`WIKI_USER_AGENT`). Bab dan tokoh/peristiwa punya kolom `wiki_title`; `GET /api/chapters/:id` dan `GET /api/items/:id` menambahkan `wikiSummary` (`extract`, `url`, atribusi CC BY-SA 4.0). Hasil di-**cache di database** (tabel `wiki_cache`) selama 7 hari (`WIKI_CACHE_DAYS`); artikel yang tidak ditemukan di-cache 1 hari. Jika Wikipedia gagal, materi tetap dikembalikan dengan `wikiSummary: null` (atau cache lama bila ada), tidak error.
 

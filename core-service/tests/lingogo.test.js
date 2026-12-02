@@ -136,9 +136,9 @@ describe('Integrasi LingoGo: Sapa Nusantara', () => {
     expect(new URL(calls[0].url).searchParams.get('lang')).toBe('jv_ID');
   });
 
-  test('buku frasa: LingoGo gagal -> 502 LINGOGO_UNAVAILABLE', async () => {
+  test('buku frasa: LingoGo gagal -> 503 LINGOGO_UNAVAILABLE', async () => {
     handler = () => jsonRes(500, {});
-    const res = await ctx.api().get('/api/lingogo/cities/9999/phrasebook').set(auth).expect(502);
+    const res = await ctx.api().get('/api/lingogo/cities/9999/phrasebook').set(auth).expect(503);
     expect(res.body.error.code).toBe('LINGOGO_UNAVAILABLE');
   });
 
