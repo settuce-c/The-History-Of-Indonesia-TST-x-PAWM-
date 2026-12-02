@@ -27,6 +27,17 @@
       "expo-status-bar",
       "expo-secure-store"
     ],
-    "scheme": "thehistoryofid"
+    "scheme": "thehistoryofid",
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "1180121e-c373-416e-a120-e0e5ff14a38b"
+      }
+    },
+    "owner": "keishasakura"
   }
 }
